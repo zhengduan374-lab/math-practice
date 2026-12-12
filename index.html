@@ -1,0 +1,2262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MTH026 & MTH028 考前判断题刷题站</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- KaTeX CSS & JS for crisp LaTeX rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    .katex { font-size: 1.04em; }
+    /* Custom subtle scrollbar for horizontal pill lists */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white font-bold flex items-center justify-center text-sm shadow-sm">
+            TF
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">MTH026 & MTH028 考前判断题刷题站</h1>
+            <p class="text-xs text-slate-500 hidden sm:block">每专题 20 套 · 每套 10 题 · 一句话拆坑</p>
+          </div>
+        </div>
+
+        <!-- Wrong Question Notebook Button -->
+        <button id="openWrongModalBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition">
+          <span>本专题错题本</span>
+          <span id="wrongCountBadge" class="px-1.5 py-0.5 text-xs font-bold bg-rose-600 text-white rounded-full">0</span>
+        </button>
+      </div>
+
+      <!-- Course Switcher Tabs -->
+      <div class="mt-3 flex gap-2 border-b border-slate-100 pb-2.5">
+        <button data-course="MTH026" class="course-tab flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition">
+          MTH026 微积分 I <span class="hidden sm:inline font-normal opacity-75">(Calculus I)</span>
+        </button>
+        <button data-course="MTH028" class="course-tab flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition">
+          MTH028 线性代数 I <span class="hidden sm:inline font-normal opacity-75">(Linear Algebra I)</span>
+        </button>
+      </div>
+
+      <!-- Topic Selector Pills -->
+      <div id="topicPills" class="mt-2.5 flex gap-2 overflow-x-auto no-scrollbar pb-1">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- Set Selector Bar -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div id="currentLocationText" class="text-sm sm:text-base font-bold text-slate-900">
+            当前：MTH028 · 专题 1 · 第 1 套 / 共 20 套（本套 10 题）
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">输入 1–20 任意数字按回车，直接切换对应套题</p>
+        </div>
+
+        <!-- Set Number Input & Quick Prev/Next -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="flex items-center">
+            <input
+              id="setNumberInput"
+              type="number"
+              min="1"
+              max="20"
+              placeholder="输入套号 (1-20)"
+              class="w-36 sm:w-40 px-3 py-2 text-sm border border-slate-300 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            />
+            <button id="goToSetBtn" class="px-3.5 py-2 text-sm font-semibold bg-indigo-600 text-white rounded-r-lg hover:bg-indigo-700 transition">
+              进入这套题
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="prevSetBtn" class="px-3 py-2 text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 rounded-lg hover:bg-slate-200 disabled:opacity-40 transition">
+              上一套
+            </button>
+            <button id="nextSetBtn" class="px-3 py-2 text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 rounded-lg hover:bg-slate-200 disabled:opacity-40 transition">
+              下一套
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inline validation message (no alert!) -->
+      <div id="inputErrorMsg" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-1.5">
+        请输入 1 到 20 之间的整数套号。
+      </div>
+
+      <!-- Collapsible 1-20 Set Progress Strip -->
+      <div class="pt-2 border-t border-slate-100">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold text-slate-600">本专题 20 套进度一览（点击套号可直达）</span>
+          <button id="toggleGridBtn" class="text-xs font-medium text-indigo-600 hover:text-indigo-800">收起</button>
+        </div>
+        <div id="setProgressGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Sticky Progress & Action Bar -->
+    <div class="sticky top-[136px] sm:top-[142px] z-20 bg-slate-900/95 backdrop-blur text-white rounded-xl px-4 py-2.5 shadow-md flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3 text-xs sm:text-sm font-medium">
+        <span>已答 <strong id="answeredCount" class="text-indigo-300">0</strong>/10</span>
+        <span class="text-slate-500">·</span>
+        <span>正确 <strong id="correctCount" class="text-emerald-400">0</strong></span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="filterWrongBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-700 hover:bg-slate-600 text-slate-100 transition">
+          只看本套错题
+        </button>
+        <button id="resetSetBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-700 hover:bg-slate-600 text-slate-100 transition">
+          重做本套
+        </button>
+      </div>
+    </div>
+
+    <!-- Quiz Questions List -->
+    <section id="quizContainer" class="space-y-4">
+      <!-- 10 Question Cards rendered here -->
+    </section>
+
+    <!-- Score Summary Card (shown once all 10 answered) -->
+    <section id="summaryCard" class="hidden bg-white rounded-2xl border-2 border-indigo-200 shadow-sm p-6 text-center space-y-4">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-indigo-50 text-indigo-600 font-bold text-xl" id="summaryScoreBadge">
+        10/10
+      </div>
+      <div>
+        <h2 class="text-lg font-bold text-slate-900" id="summaryTitle">本套已完成！</h2>
+        <p class="text-sm text-slate-600 mt-1" id="summarySubtitle">继续保持手感，错题已自动收进本专题错题本。</p>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+        <button id="summaryFilterWrongBtn" class="px-4 py-2 rounded-lg text-sm font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
+          只看本套错题
+        </button>
+        <button id="summaryResetBtn" class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          重做本套
+        </button>
+        <button id="summaryNextSetBtn" class="px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition">
+          直接做下一套 →
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="py-6 text-center text-xs text-slate-400">
+    MTH026 & MTH028 考前判断题刷题站 · 纯前端本地运行 · 刷题记录保存在浏览器 LocalStorage
+  </footer>
+
+  <!-- Wrong-Question Notebook Modal -->
+  <div id="wrongModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900" id="wrongModalTitle">本专题错题本</h3>
+          <p class="text-xs text-slate-500 mt-0.5">汇总你在这个专题各套题中答错的题目</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="clearWrongBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 transition">
+            清空本专题错题
+          </button>
+          <button id="closeWrongModalBtn" class="w-8 h-8 rounded-lg text-slate-500 hover:bg-slate-100 flex items-center justify-center font-bold">
+            ✕
+          </button>
+        </div>
+      </div>
+      <div id="wrongModalBody" class="p-5 overflow-y-auto space-y-3 flex-1">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DETERMINISTIC SEEDED PRNG (Mulberry32) & HELPERS
+    // =========================================================================
+    function hashString(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function pick(rng, arr) {
+      return arr[Math.floor(rng() * arr.length)];
+    }
+
+    function randInt(rng, min, max) {
+      return Math.floor(rng() * (max - min + 1)) + min;
+    }
+
+    function shuffle(rng, arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // =========================================================================
+    // 2. CURRICULUM & PARAMETERIZED QUESTION GENERATORS (8 TOPICS, 16+ TEMPLATES EACH)
+    // Every generator strictly guarantees 100% mathematical accuracy between
+    // statement, boolean answer, and blunt Chinese explanation.
+    // =========================================================================
+    const COURSES = {
+      MTH026: {
+        id: 'MTH026',
+        name: 'MTH026 微积分 I',
+        topics: [
+          {
+            id: 't1',
+            shortName: '专题 1：函数、极限与连续',
+            tag: 'Limits & Continuity',
+            generators: [
+              // 1. arcsin(sin(x)) principal value trap
+              (rng) => {
+                const isTrue = rng() < 0.45;
+                if (isTrue) {
+                  const pairs = [
+                    ['\\frac{\\pi}{4}', '\\frac{\\pi}{4}'],
+                    ['\\frac{\\pi}{6}', '\\frac{\\pi}{6}'],
+                    ['-\\frac{\\pi}{3}', '-\\frac{\\pi}{3}'],
+                    ['-\\frac{\\pi}{4}', '-\\frac{\\pi}{4}']
+                  ];
+                  const [x] = pick(rng, pairs);
+                  return {
+                    tag: '反三角主值',
+                    statement: `$\\arcsin\\!\\left(\\sin\\!\\left(${x}\\right)\\right) = ${x}$.`,
+                    answer: true,
+                    explanation: `$${x}$ 刚好落在 $\\arcsin$ 的主值区间 $[-\\frac{\\pi}{2}, \\frac{\\pi}{2}]$ 里面，可以直接抵消，没毛病。`
+                  };
+                } else {
+                  const pairs = [
+                    ['\\frac{3\\pi}{4}', '\\frac{\\pi}{4}'],
+                    ['\\frac{5\\pi}{4}', '-\\frac{\\pi}{4}'],
+                    ['\\frac{2\\pi}{3}', '\\frac{\\pi}{3}'],
+                    ['\\frac{5\\pi}{6}', '\\frac{\\pi}{6}']
+                  ];
+                  const [x, actual] = pick(rng, pairs);
+                  return {
+                    tag: '反三角主值',
+                    statement: `$\\arcsin\\!\\left(\\sin\\!\\left(${x}\\right)\\right) = ${x}$.`,
+                    answer: false,
+                    explanation: `$\\arcsin$ 的输出死卡在 $[-\\frac{\\pi}{2}, \\frac{\\pi}{2}]$，而 $${x}$ 早就超范围了！真实结果是 $${actual}$。`
+                  };
+                }
+              },
+              // 2. arccos(cos(x)) principal value trap
+              (rng) => {
+                const isTrue = rng() < 0.45;
+                if (isTrue) {
+                  const x = pick(rng, ['\\frac{\\pi}{3}', '\\frac{2\\pi}{3}', '\\frac{5\\pi}{6}', '\\frac{\\pi}{4}']);
+                  return {
+                    tag: '反三角主值',
+                    statement: `$\\arccos\\!\\left(\\cos\\!\\left(${x}\\right)\\right) = ${x}$.`,
+                    answer: true,
+                    explanation: `$${x}$ 就在 $\\arccos$ 的主值区间 $[0, \\pi]$ 里，直接抵消完全正确。`
+                  };
+                } else {
+                  const pairs = [
+                    ['-\\frac{\\pi}{3}', '\\frac{\\pi}{3}'],
+                    ['\\frac{4\\pi}{3}', '\\frac{2\\pi}{3}'],
+                    ['\\frac{5\\pi}{4}', '\\frac{3\\pi}{4}'],
+                    ['-\\frac{\\pi}{4}', '\\frac{\\pi}{4}']
+                  ];
+                  const [x, actual] = pick(rng, pairs);
+                  return {
+                    tag: '反三角主值',
+                    statement: `$\\arccos\\!\\left(\\cos\\!\\left(${x}\\right)\\right) = ${x}$.`,
+                    answer: false,
+                    explanation: `$\\arccos$ 的值域是 $[0, \\pi]$，不可能吐出 $${x}$！正确答案是 $${actual}$。`
+                  };
+                }
+              },
+              // 3. sqrt(x^2) = -x as x -> -infinity
+              (rng) => {
+                const a = randInt(rng, 2, 5);
+                const c = randInt(rng, 1, 4);
+                const b = randInt(rng, 1, 9);
+                const d = randInt(rng, 1, 7);
+                const isTrue = rng() < 0.45;
+                const claimedSign = isTrue ? '-' : '';
+                return {
+                  tag: '负无穷开根号',
+                  statement: `$\\displaystyle\\lim_{x \\to -\\infty} \\frac{\\sqrt{${a * a}x^2 + ${b}}}{${c}x + ${d}} = ${claimedSign}\\frac{${a}}{${c}}$.`,
+                  answer: isTrue,
+                  explanation: isTrue
+                    ? `$x \\to -\\infty$ 时 $x < 0$，所以 $\\sqrt{${a * a}x^2} = -${a}x$，提出来刚好带负号，结果确实是 $-\\frac{${a}}{${c}}$。`
+                    : `经典大坑！$x \\to -\\infty$ 时 $x$ 是负数，$\\sqrt{x^2} = |x| = -x$，分子开出来必须加负号，结果应为 $-\\frac{${a}}{${c}}$。`
+                };
+              },
+              // 4. Horizontal asymptotes of (ae^x + b)/(ce^x + d)
+              (rng) => {
+                const a = randInt(rng, 2, 6);
+                const b = randInt(rng, 1, 5);
+                const c = randInt(rng, 1, 4);
+                const d = randInt(rng, 1, 5);
+                const claimTwo = rng() < 0.45;
+                // Ensure a/c != b/d
+                const bSafe = (a * d === b * c) ? b + 1 : b;
+                return {
+                  tag: '水平渐近线',
+                  statement: `The function $f(x) = \\frac{${a}e^x + ${bSafe}}{${c}e^x + ${d}}$ has ${claimTwo ? 'two distinct' : 'only one'} horizontal asymptote${claimTwo ? 's' : ''}.`,
+                  answer: claimTwo,
+                  explanation: `遇到 $e^x$ 必须分 $+\\infty$ 和 $-\\infty$ 两次算：$x\\to +\\infty$ 趋近 $\\frac{${a}}{${c}}$，$x\\to -\\infty$ 时 $e^x\\to 0$ 趋近 $\\frac{${bSafe}}{${d}}$，明显有两条不同的水平渐近线！`
+                };
+              },
+              // 5. Vertical asymptote vs removable discontinuity
+              (rng) => {
+                const c = randInt(rng, 1, 6);
+                const isTrue = false;
+                return {
+                  tag: '垂直渐近线陷阱',
+                  statement: `If the denominator of a rational function $f(x) = \\frac{P(x)}{Q(x)}$ satisfies $Q(${c}) = 0$, then $x = ${c}$ must be a vertical asymptote of $f$.`,
+                  answer: isTrue,
+                  explanation: `分母为 $0$ 不一定是垂直渐近线！如果分子同时也有 $(x-${c})$ 因子把分母约掉了（比如 $\\frac{x^2-${c * c}}{x-${c}}$），那只是个可去间断点（空心洞）。`
+                };
+              },
+              // 6. Squeeze theorem x^k sin(1/x)
+              (rng) => {
+                const k = randInt(rng, 1, 4);
+                const claimExists = rng() < 0.55;
+                return {
+                  tag: '夹逼定理',
+                  statement: `The limit $\\displaystyle\\lim_{x \\to 0} x^{${k}} \\sin\\!\\left(\\frac{1}{x}\\right)$ ${claimExists ? 'exists and equals $0$' : 'does not exist because $\\sin(1/x)$ oscillates'}.`,
+                  answer: claimExists,
+                  explanation: `虽然 $\\sin(1/x)$ 疯狂震荡，但它被死死锁在 $[-1,1]$ 里；外面乘了个趋近于 $0$ 的 $x^{${k}}$，直接用夹逼定理压死在 $0$。`
+                };
+              },
+              // 7. Important limit sin(ax)/(bx)
+              (rng) => {
+                const a = randInt(rng, 2, 7);
+                const b = randInt(rng, 2, 7);
+                const bSafe = (a === b) ? b + 1 : b;
+                const isTrue = rng() < 0.5;
+                return {
+                  tag: '重要极限',
+                  statement: `$\\displaystyle\\lim_{x \\to 0} \\frac{\\sin(${a}x)}{${bSafe}x} = ${isTrue ? `\\frac{${a}}{${bSafe}}` : `\\frac{${bSafe}}{${a}}`}$.`,
+                  answer: isTrue,
+                  explanation: `口诀：$\\lim_{x\\to 0}\\frac{\\sin(ax)}{bx} = \\frac{a}{b}$，直接抓系数比 $\\frac{${a}}{${bSafe}}$，别把分子分母写反了。`
+                };
+              },
+              // 8. Important limit (1 + a/x)^x = e^a
+              (rng) => {
+                const a = randInt(rng, 2, 6);
+                const isTrue = rng() < 0.5;
+                return {
+                  tag: '重要极限',
+                  statement: `$\\displaystyle\\lim_{x \\to \\infty} \\left(1 + \\frac{${a}}{x}\\right)^x = ${isTrue ? `e^{${a}}` : `${a}e`}$.`,
+                  answer: isTrue,
+                  explanation: `$\\lim_{x\\to\\infty}(1+\\frac{a}{x})^x = e^a$，这里的 $${a}$ 是跑到指数头上变成 $e^{${a}}$，不是乘在外面变 $${a}e$。`
+                };
+              },
+              // 9. Limit exists => continuous (False) vs Continuous => limit exists (True)
+              (rng) => {
+                const c = randInt(rng, 1, 5);
+                const isTrue = rng() < 0.5;
+                if (isTrue) {
+                  return {
+                    tag: '连续与极限',
+                    statement: `If $f$ is continuous at $x = ${c}$, then $\\displaystyle\\lim_{x \\to ${c}} f(x)$ must exist.`,
+                    answer: true,
+                    explanation: `连续的定义就是 $\\lim_{x\\to ${c}} f(x) = f(${c})$，既然连续，极限肯定存在且等于函数值。`
+                  };
+                } else {
+                  return {
+                    tag: '连续与极限',
+                    statement: `If $\\displaystyle\\lim_{x \\to ${c}} f(x)$ exists, then $f$ must be continuous at $x = ${c}$.`,
+                    answer: false,
+                    explanation: `极限存在只管“两边凑近同一个数”，不管 $x=${c}$ 这一点本身有没有定义、或者有没有被抠掉挪到别处。`
+                  };
+                }
+              },
+              // 10. IVT existence vs uniqueness
+              (rng) => {
+                const a = randInt(rng, 0, 2);
+                const b = a + randInt(rng, 2, 4);
+                const mode = randInt(rng, 0, 2);
+                if (mode === 0) {
+                  return {
+                    tag: '介值定理 IVT',
+                    statement: `If $f$ is continuous on $[${a}, ${b}]$ with $f(${a}) = -2$ and $f(${b}) = 5$, then $f(x) = 0$ has at least one root in $(${a}, ${b})$.`,
+                    answer: true,
+                    explanation: `闭区间连续 + 端点一负一正，介值定理直接保证中间至少穿过 $0$ 一次。`
+                  };
+                } else if (mode === 1) {
+                  return {
+                    tag: '介值定理 IVT',
+                    statement: `If $f$ is continuous on $[${a}, ${b}]$ with $f(${a}) < 0 < f(${b})$, then $f(x) = 0$ has a unique root in $(${a}, ${b})$.`,
+                    answer: false,
+                    explanation: `IVT 只保证“至少有一个根”，绝不保证“唯一”！曲线完全可以上下反复穿过 $x$ 轴好几次。`
+                  };
+                } else {
+                  return {
+                    tag: '介值定理 IVT',
+                    statement: `If $f(${a}) = -1$ and $f(${b}) = 3$, then there must exist $c \\in (${a}, ${b})$ such that $f(c) = 0$, even if $f$ is not continuous.`,
+                    answer: false,
+                    explanation: `没说连续就敢用 IVT？函数在中间直接“瞬移”跳过去（比如 $1/x$），根本不用碰 $0$！`
+                  };
+                }
+              },
+              // 11. Domain of ln(x^2 - a^2)
+              (rng) => {
+                const a = randInt(rng, 2, 5);
+                const isTrue = rng() < 0.45;
+                return {
+                  tag: '复合函数定义域',
+                  statement: `The domain of $f(x) = \\ln(x^2 - ${a * a})$ is ${isTrue ? `$(-\\infty, -${a}) \\cup (${a}, \\infty)$` : `$(${a}, \\infty)$`}.`,
+                  answer: isTrue,
+                  explanation: `$\\ln$ 里面必须严格大于 $0$，即 $x^2 > ${a * a}$，解出来是两边 $x < -${a}$ 或 $x > ${a}$，千万别漏掉负数那半边！`
+                };
+              },
+              // 12. Removable discontinuity extension
+              (rng) => {
+                const c = randInt(rng, 1, 5);
+                const L = randInt(rng, 2, 9);
+                return {
+                  tag: '可去间断点',
+                  statement: `If $\\displaystyle\\lim_{x \\to ${c}} f(x) = ${L}$ but $f(${c})$ is undefined, then defining $f(${c}) = ${L}$ makes $f$ continuous at $x = ${c}$.`,
+                  answer: true,
+                  explanation: `这就是“补洞”的标准操作：极限是 $${L}$，把空心点填上 $${L}$，刚好满足连续定义。`
+                };
+              },
+              // 13. One-sided limits equality
+              (rng) => {
+                const c = randInt(rng, 1, 6);
+                const isTrue = rng() < 0.5;
+                return {
+                  tag: '左右极限',
+                  statement: `If $\\displaystyle\\lim_{x \\to ${c}^-} f(x)$ and $\\displaystyle\\lim_{x \\to ${c}^+} f(x)$ both exist${isTrue ? ' and are equal' : ''}, then $\\displaystyle\\lim_{x \\to ${c}} f(x)$ must exist.`,
+                  answer: isTrue,
+                  explanation: isTrue
+                    ? `左极限和右极限都存在且相等，双侧极限就一定存在，这是充要条件。`
+                    : `光“都存在”不够，还必须“相等”！左边凑到 $1$、右边凑到 $2$（跳跃间断），双侧极限照样不存在。`
+                };
+              },
+              // 14. Limit of |x-a|/(x-a)
+              (rng) => {
+                const a = randInt(rng, 1, 6);
+                const claimZero = rng() < 0.55;
+                return {
+                  tag: '绝对值极限',
+                  statement: `$\\displaystyle\\lim_{x \\to ${a}} \\frac{|x - ${a}|}{x - ${a}}$ ${claimZero ? 'equals $1$' : 'does not exist'}.`,
+                  answer: !claimZero,
+                  explanation: `从右边趋近是 $+1$，从左边趋近是 $-1$，左右打架不相等，所以极限不存在。`
+                };
+              },
+              // 15. Sum of two non-existent limits
+              (rng) => {
+                const c = randInt(rng, 0, 4);
+                return {
+                  tag: '极限运算法则陷阱',
+                  statement: `If neither $\\displaystyle\\lim_{x \\to ${c}} f(x)$ nor $\\displaystyle\\lim_{x \\to ${c}} g(x)$ exists, then $\\displaystyle\\lim_{x \\to ${c}} [f(x) + g(x)]$ cannot exist.`,
+                  answer: false,
+                  explanation: `两个都不存在，加起来完全可能互相抵消！比如 $f(x)=\\frac{1}{x-${c}}$ 和 $g(x)=-\\frac{1}{x-${c}}$，一相加恒等于 $0$，极限直接存在。`
+                };
+              },
+              // 16. Composite domain sqrt(a - (ln(x-b))^2)
+              (rng) => {
+                const b = randInt(rng, 1, 4);
+                const isTrue = rng() < 0.5;
+                return {
+                  tag: '复合函数定义域',
+                  statement: `For $f(x) = \\sqrt{1 - (\\ln(x - ${b}))^2}$, the point $x = ${b + 1}$ ${isTrue ? 'is in' : 'is not in'} the domain of $f$.`,
+                  answer: isTrue,
+                  explanation: `代入 $x=${b + 1}$：$\\ln(${b + 1}-${b}) = \\ln(1) = 0$，根号里面是 $1 - 0 = 1 \\ge 0$，完全合法，就在定义域里。`
+                };
+              }
+            ]
+          },
+          {
+            id: 't2',
+            shortName: '专题 2：导数、求导法则与可导性',
+            tag: 'Derivatives & Rules',
+            generators: [
+              // 1. Differentiable => Continuous vs Continuous => Differentiable
+              (rng) => {
+                const a = randInt(rng, 1, 6);
+                const isTrue = rng() < 0.5;
+                if (isTrue) {
+                  return {
+                    tag: '可导与连续',
+                    statement: `If $f$ is differentiable at $x = ${a}$, then $f$ must be continuous at $x = ${a}$.`,
+                    answer: true,
+                    explanation: `铁律：可导必连续（能画出唯一切线，曲线肯定不能断开）。`
+                  };
+                } else {
+                  return {
+                    tag: '可导与连续',
+                    statement: `If $f$ is continuous at $x = ${a}$, then $f$ must be differentiable at $x = ${a}$.`,
+                    answer: false,
+                    explanation: `连续不一定可导！最经典反例 $f(x) = |x - ${a}|$，在 $x=${a}$ 处连着但有个尖角，不可导。`
+                  };
+                }
+              },
+              // 2. Power rule misuse on x^(cos x) or x^x
+              (rng) => {
+                const variant = rng() < 0.5;
+                if (variant) {
+                  return {
+                    tag: '幂指函数求导陷阱',
+                    statement: `$\\displaystyle\\frac{d}{dx}\\!\\left(x^{\\cos x}\\right) = (\\cos x)\\, x^{\\cos x - 1}$.`,
+                    answer: false,
+                    explanation: `底数和指数都有 $x$ 时，严禁直接套幂函数求导公式！必须取对数求导（或写成 $e^{\\cos x \\ln x}$）。`
+                  };
+                } else {
+                  const a = randInt(rng, 2, 7);
+                  return {
+                    tag: '指数函数求导陷阱',
+                    statement: `$\\displaystyle\\frac{d}{dx}\\!\\left(${a}^x\\right) = x \\cdot ${a}^{x-1}$.`,
+                    answer: false,
+                    explanation: `这是指数函数不是幂函数！$\\frac{d}{dx}(${a}^x) = ${a}^x \\ln ${a}$，千万别把 $x$ 拉下来。`
+                  };
+                }
+              },
+              // 3. Product rule trap (fg)' = f'g'
+              (rng) => {
+                return {
+                  tag: '乘法法则',
+                  statement: `For any differentiable functions $f$ and $g$, $(fg)'(x) = f'(x)g'(x)$.`,
+                  answer: false,
+                  explanation: `乘法求导必须“前导后不导 + 前不导后导”：$f'g + fg'$，绝不是两个导数直接相乘。`
+                };
+              },
+              // 4. Quotient rule sign error
+              (rng) => {
+                const isTrue = rng() < 0.45;
+                return {
+                  tag: '除法法则',
+                  statement: `If $g(x) \\neq 0$, then $\\displaystyle\\left(\\frac{f}{g}\\right)' = \\frac{${isTrue ? "f'g - fg'" : "fg' - f'g"}}{g^2}$.`,
+                  answer: isTrue,
+                  explanation: isTrue
+                    ? `上导下不导减去上不导下导，除以分母平方，符号完全正确。`
+                    : `分子减反了！口诀是“上导下不导 **减** 上不导下导”，必须是 $f'g - fg'$。`
+                };
+              },
+              // 5. Chain rule arctan(e^(ax))
+              (rng) => {
+                const a = randInt(rng, 2, 5);
+                const isTrue = rng() < 0.45;
+                return {
+                  tag: '链式法则',
+                  statement: `$\\displaystyle\\frac{d}{dx}\\arctan(e^{${a}x}) = \\frac{${isTrue ? `${a}e^{${a}x}` : '1'}}{1 + e^{${2 * a}x}}$.`,
+                  answer: isTrue,
+                  explanation: isTrue
+                    ? `外层 $\\frac{1}{1+(e^{${a}x})^2}$ 再乘内层导数 ${a}e^{${a}x}，一点没漏。`
+                    : `忘了链式法则乘内层导数！分子漏乘了 $(e^{${a}x})' = ${a}e^{${a}x}$。`
+                };
+              },
+              // 6. Inverse function derivative (f^-1)'(b) = 1/f'(a)
+              (rng) => {
+                const a = randInt(rng, 1, 3);
+                const b = a + randInt(rng, 2, 5);
+                const isTrue = rng() < 0.45;
+                return {
+                  tag: '反函数求导',
+                  statement: `If $f$ is invertible, $f(${a}) = ${b}$, and $f'(${a}) \\neq 0$, then $(f^{-1})'(${b}) = \\dfrac{1}{f'(${isTrue ? a : b})}$.`,
+                  answer: isTrue,
+                  explanation: isTrue
+                    ? `反函数在 $b=${b}$ 处的导数等于原函数在对应点 $a=${a}$ 处导数的倒数，精准无误。`
+                    : `最爱考的代错点！分母里必须代原函数的输入 $a=${a}$（满足 $f(${a})=${b}$），绝不是代 $f'(${b})$！`
+                };
+              },
+              // 7. Higher-order derivative of polynomial
+              (rng) => {
+                const n = randInt(rng, 3, 6);
+                const c = randInt(rng, 2, 9);
+                const order = rng() < 0.55 ? n + 1 : n;
+                const isTrue = (order === n + 1);
+                return {
+                  tag: '高阶导数',
+                  statement: `The ${order}-th derivative of $P(x) = ${c}x^{${n}} + 5x^2 - 7$ is identically $0$.`,
+                  answer: isTrue,
+                  explanation: isTrue
+                    ? `$${n}$ 次多项式求导 $${n + 1}$ 次肯定全部清零。`
+                    : `$${n}$ 次多项式求导 $${n}$ 次还剩常数 $${c} \\cdot ${n}! \\neq 0$，得求到第 $${n + 1}$ 次才为 $0$。`
+                };
+              },
+              // 8. Limit definition of derivative (f(a+kh)-f(a-mh))/h
+              (rng) => {
+                const a = randInt(rng, 1, 4);
+                const k = randInt(rng, 2, 4);
+                const m = randInt(rng, 1, 3);
+                const isTrue = rng() < 0.5;
+                const claimed = isTrue ? (k + m) : (k - m === 0 ? k : k - m);
+                return {
+                  tag: '导数定义式',
+                  statement: `If $f$ is differentiable at $x = ${a}$, then $\\displaystyle\\lim_{h \\to 0} \\frac{f(${a} + ${k}h) - f(${a} - ${m}h)}{h} = ${claimed}f'(${a})$.`,
+                  answer: isTrue,
+                  explanation: `秒算口诀：括号里 $h$ 的系数相减 $${k} - (-${m}) = ${k + m}$，所以结果必须是 $${k + m}f'(${a})$。`
+                };
+              },
+              // 9. Implicit differentiation of xy^2
+              (rng) => {
+                const isTrue = rng() < 0.45;
+                return {
+                  tag: '隐函数求导',
+                  statement: `When differentiating $xy^2$ with respect to $x$ (where $y$ is a function of $x$), we get $${isTrue ? 'y^2 + 2xy\\frac{dy}{dx}' : 'y^2 + 2xy'}$.`,
+                  answer: isTrue,
+                  explanation: isTrue
+                    ? `乘法法则 + 链式法则，对 $y^2$ 求导时乖乖带上了 $\\frac{dy}{dx}$，完全正确。`
+                    : `漏了链式法则！$y$ 是 $x$ 的函数，对 $y^2$ 求导必须在后面乘一个 $\\frac{dy}{dx}$。`
+                };
+              },
+              // 10. Corner smoothing (x-a)|x-a|
+              (rng) => {
+                const a = randInt(rng, 1, 5);
+                const isSmooth = rng() < 0.5;
+                if (isSmooth) {
+                  return {
+                    tag: '尖角平滑性',
+                    statement: `The function $g(x) = (x - ${a})|x - ${a}|$ is differentiable at $x = ${a}$.`,
+                    answer: true,
+                    explanation: `在 $x=${a}$ 处左右导数算出来都是 $0$，外面多乘的 $(x-${a})$ 把尖角给“磨平”了，所以可导！`
+                  };
+                } else {
+                  const b = a + randInt(rng, 1, 3);
+                  return {
+                    tag: '尖角平滑性',
+                    statement: `The function $g(x) = (x - ${b})|x - ${a}|$ is differentiable at $x = ${a}$.`,
+                    answer: false,
+                    explanation: `外面乘的 $(x-${b})$ 在 $x=${a}$ 处不是 $0$，磨不平 $|x-${a}|$ 的尖角，左右导数一正一负不相等，不可导。`
+                  };
+                }
+              },
+              // 11. Horizontal tangent line
+              (rng) => {
+                const a = randInt(rng, 1, 5);
+                return {
+                  tag: '水平切线',
+                  statement: `A differentiable function $f$ has a horizontal tangent line at $x = ${a}$ if and only if $f'(${a}) = 0$.`,
+                  answer: true,
+                  explanation: `水平切线就是斜率为 $0$，等价于导数 $f'(${a}) = 0$。`
+                };
+              },
+              // 12. Chain rule sin(ax^2)
+              (rng) => {
+                const a = randInt(rng, 2, 5);
+                const isTrue = rng() < 0.45;
+                return {
+                  tag: '链式法则',
+                  statement: `$\\displaystyle\\frac{d}{dx}\\sin(${a}x^2) = ${isTrue ? `${2 * a}x\\cos(${a}x^2)` : `\\cos(${2 * a}x)`}$.`,
+                  answer: isTrue,
+                  explanation: isTrue
+                    ? `外层 $\\cos(${a}x^2)$ 保持内层不动，再乘内层导数 $${2 * a}x$，满分操作。`
+                    : `链式法则大忌：外层求导时里面必须原封不动保留 $${a}x^2$，内层导数 $${2 * a}x$ 是乘在最外面的！`
+                };
+              },
+              // 13. Derivative of ln|x|
+              (rng) => {
+                return {
+                  tag: '对数求导',
+                  statement: `For all $x \\neq 0$, $\\displaystyle\\frac{d}{dx}\\ln|x| = \\frac{1}{x}$.`,
+                  answer: true,
+                  explanation: `不管 $x > 0$ 还是 $x < 0$，$\\ln|x|$ 的导数都是 $\\frac{1}{x}$（不是 $\\frac{1}{|x|}$）。`
+                };
+              },
+              // 14. Derivative of constant^constant
+              (rng) => {
+                const a = randInt(rng, 2, 5);
+                return {
+                  tag: '常数求导陷阱',
+                  statement: `$\\displaystyle\\frac{d}{dx}\\left(e^{${a}}\\right) = ${a}e^{${a - 1}}$.`,
+                  answer: false,
+                  explanation: `$e^{${a}}$ 压根没有 $x$，它就是个纯常数！常数的导数直接是 $0$。`
+                };
+              },
+              // 15. Normal line slope
+              (rng) => {
+                const m = randInt(rng, 2, 6);
+                const isTrue = rng() < 0.5;
+                return {
+                  tag: '法线斜率',
+                  statement: `If $f'(1) = ${m}$, then the slope of the normal line to $y = f(x)$ at $x = 1$ is $${isTrue ? `-\\frac{1}{${m}}` : `\\frac{1}{${m}}`}$.`,
+                  answer: isTrue,
+                  explanation: `法线和切线垂直，斜率相乘等于 $-1$，所以必须是负倒数 $-\\frac{1}{${m}}$，别漏了负号。`
+                };
+              },
+              // 16. Differentiability of |x-a|
+              (rng) => {
+                const a = randInt(rng, 1, 7);
+                return {
+                  tag: '不可导点',
+                  statement: `The function $f(x) = |x - ${a}|$ is differentiable at $x = ${a}$.`,
+                  answer: false,
+                  explanation: `$x=${a}$ 是个明晃晃的尖角，左导数 $-1$、右导数 $+1$，绝对不可导。`
+                };
+              }
+            ]
+          },
+          {
+            id: 't3',
+            shortName: '专题 3：导数应用、中值定理与洛必达',
+            tag: 'Applications, MVT & L\'Hôpital',
+            generators: [
+              // 1. Critical point definition
+              (rng) => {
+                return {
+                  tag: '驻点/临界点定义',
+                  statement: `A number $c$ in the domain of $f$ is a critical number of $f$ only if $f'(c) = 0$.`,
+                  answer: false,
+                  explanation: `临界点 (critical number) 有两种：$f'(c)=0$ **或者** $f'(c)$ 不存在（只要 $c$ 在定义域里），漏掉“导数不存在”直接掉坑！`
+                };
+              },
+              // 2. f'(c)=0 => local extremum (False) vs Fermat (True)
+              (rng) => {
+                const c = randInt(rng, 0, 4);
+                const isTrue = rng() < 0.45;
+                if (isTrue) {
+                  return {
+                    tag: '费马定理',
+                    statement: `If $f$ has a local maximum at $x = ${c}$ and $f$ is differentiable at ${c}$, then $f'(${c}) = 0$.`,
+                    answer: true,
+                    explanation: `费马定理：可导点处取到局部极值，切线一定是平的，所以 $f'(${c})=0$。`
+                  };
+                } else {
+                  return {
+                    tag: '极值必要不充分',
+                    statement: `If $f'(${c}) = 0$, then $f$ must have a local maximum or local minimum at $x = ${c}$.`,
+                    answer: false,
+                    explanation: `反例直接背：$f(x)=(x-${c})^3$，在 $x=${c}$ 处导数为 $0$，但它一路递增，既不是极大也不是极小。`
+                  };
+                }
+              },
+              // 3. Inflection point trap f''(c)=0
+              (rng) => {
+                const c = randInt(rng, 0, 4);
+                return {
+                  tag: '拐点陷阱',
+                  statement: `If $f''(${c}) = 0$, then $(${c}, f(${c}))$ must be an inflection point of $f$.`,
+                  answer: false,
+                  explanation: `拐点必须要求二阶导在两侧**变号**（凹凸性改变）！反例 $f(x)=(x-${c})^4$，二阶导在 ${c} 为 $0$ 但两边都凹向上，不是拐点。`
+                };
+              },
+              // 4. Second Derivative Test
+              (rng) => {
+                const c = randInt(rng, 1, 5);
+                const mode = randInt(rng, 0, 2);
+                if (mode === 0) {
+                  return {
+                    tag: '二阶导判别法',
+                    statement: `If $f'(${c}) = 0$ and $f''(${c}) > 0$, then $f$ has a local minimum at $x = ${c}$.`,
+                    answer: true,
+                    explanation: `$f''>0$ 像个笑脸（凹向上），底部的平切线点当然是局部极小值。`
+                  };
+                } else if (mode === 1) {
+                  return {
+                    tag: '二阶导判别法',
+                    statement: `If $f'(${c}) = 0$ and $f''(${c}) = 0$, then $f$ has no local extremum at $x = ${c}$.`,
+                    answer: false,
+                    explanation: `$f''(${c})=0$ 只是“二阶导判别法失效 (inconclusive)”，不代表没极值！比如 $x^4$ 在 $0$ 处照样有极小值。`
+                  };
+                } else {
+                  return {
+                    tag: '二阶导判别法',
+                    statement: `If $f'(${c}) = 0$ and $f''(${c}) > 0$, then $f$ has a local maximum at $x = ${c}$.`,
+                    answer: false,
+                    explanation: `记反了！$f''>0$ 是笑脸朝上，底部是极**小**值，不是极大值。`
+                  };
+                }
+              },
+              // 5. Extreme Value Theorem [a,b] vs (a,b)
+              (rng) => {
+                const a = randInt(rng, 0, 2);
+                const b = a + randInt(rng, 3, 6);
+                const closed = rng() < 0.45;
+                return {
+                  tag: '最值定理 EVT',
+                  statement: `Every continuous function on the ${closed ? `closed interval $[${a}, ${b}]$` : `open interval $(${a}, ${b})$`} attains both an absolute maximum and an absolute minimum.`,
+                  answer: closed,
+                  explanation: closed
+                    ? `闭区间 + 连续，最值定理保底，最大最小值一定都能取到。`
+                    : `开区间 $(${a}, ${b})$ 不保底！比如 $f(x)=x$ 在开区间里永远摸不到端点，既无最大也无最小。`
+                };
+              },
+              // 6. MVT hypotheses
+              (rng) => {
+                const a = randInt(rng, 1, 5);
+                return {
+                  tag: '中值定理 MVT 条件',
+                  statement: `The Mean Value Theorem applies to $f(x) = |x|$ on the interval $[-${a}, ${a}]$.`,
+                  answer: false,
+                  explanation: `MVT 要求闭区间连续**且开区间可导**！$|x|$ 在 $0 \\in (-${a}, ${a})$ 有尖角不可导，直接不满足条件。`
+                };
+              },
+              // 7. Monotonicity f'>0 => inc vs inc => f'>0
+              (rng) => {
+                const isTrue = rng() < 0.45;
+                if (isTrue) {
+                  return {
+                    tag: '单调性与导数',
+                    statement: `If $f'(x) > 0$ for all $x \\in (a, b)$, then $f$ is strictly increasing on $(a, b)$.`,
+                    answer: true,
+                    explanation: `导数处处严格大于 $0$，函数必然严格递增，这是标准定理。`
+                  };
+                } else {
+                  return {
+                    tag: '单调性与导数',
+                    statement: `If $f$ is differentiable and strictly increasing on $(-\\infty, \\infty)$, then $f'(x) > 0$ for all $x$.`,
+                    answer: false,
+                    explanation: `反例又是 $f(x)=x^3$！它全程严格递增，但在 $x=0$ 处导数等于 $0$，并不是处处严格大于 $0$。`
+                  };
+                }
+              },
+              // 8. L'Hopital validity trap (non-indeterminate)
+              (rng) => {
+                const a = randInt(rng, 2, 6);
+                const b = randInt(rng, 2, 5);
+                return {
+                  tag: '洛必达前提大坑',
+                  statement: `By L'Hôpital's Rule, $\\displaystyle\\lim_{x \\to 0} \\frac{\\sin(${a}x)}{x + ${b}} = \\lim_{x \\to 0} \\frac{${a}\\cos(${a}x)}{1} = ${a}$.`,
+                  answer: false,
+                  explanation: `抓到乱用洛必达！$x\\to 0$ 时分子是 $0$、分母是 $${b} \\neq 0$，根本不是 $\\frac{0}{0}$ 型！直接代入得 $0$，不能洛必达！`
+                };
+              },
+              // 9. L'Hopital indeterminate forms 1^inf / 0*inf
+              (rng) => {
+                const form = pick(rng, ['0 \\cdot \\infty', '1^\\infty', '\\infty - \\infty']);
+                const isTrue = rng() < 0.45;
+                return {
+                  tag: '未定式转换',
+                  statement: `To evaluate a limit of indeterminate form $${form}$ using L'Hôpital's Rule, we ${isTrue ? 'must first rewrite it as $\\frac{0}{0}$ or $\\frac{\\infty}{\\infty}$' : 'can directly differentiate the expression as written'}.`,
+                  answer: isTrue,
+                  explanation: `洛必达法则只认 $\\frac{0}{0}$ 和 $\\frac{\\infty}{\\infty}$ 这两张脸，遇到 $${form}$ 必须先变形（取对数或通分/移分母）再洛。`
+                };
+              },
+              // 10. Concavity sign of f''
+              (rng) => {
+                const isTrue = rng() < 0.5;
+                return {
+                  tag: '凹凸性',
+                  statement: `If $f''(x) < 0$ on $(a, b)$, then the graph of $f$ is concave ${isTrue ? 'downward' : 'upward'} on $(a, b)$.`,
+                  answer: isTrue,
+                  explanation: `$f'' < 0$ 像哭脸，开口向下（concave downward），别搞反。`
+                };
+              },
+              // 11. Rolle's Theorem
+              (rng) => {
+                const a = randInt(rng, 0, 2);
+                const b = a + randInt(rng, 2, 5);
+                return {
+                  tag: '罗尔定理',
+                  statement: `If $f$ is continuous on $[${a}, ${b}]$, differentiable on $(${a}, ${b})$, and $f(${a}) = f(${b})$, then there exists at least one $c \\in (${a}, ${b})$ such that $f'(c) = 0$.`,
+                  answer: true,
+                  explanation: `闭连续、开可导、两端一样高，中间肯定至少有一个平顶或平底，罗尔定理原话。`
+                };
+              },
+              // 12. Constant function from f'(x) = 0
+              (rng) => {
+                const isTrue = rng() < 0.5;
+                return {
+                  tag: '导数为零推常函数',
+                  statement: `If $f'(x) = 0$ for all $x$ in ${isTrue ? 'an interval $(a, b)$' : 'the domain $(-\\infty, 0) \\cup (0, \\infty)$'}, then $f$ must be constant on that domain.`,
+                  answer: isTrue,
+                  explanation: isTrue
+                    ? `在**单个区间**上导数恒为 $0$，函数必然是常数。`
+                    : `定义域断成了两段！左边可以恒等于 $1$，右边恒等于 $5$，导数处处为 $0$ 但它不是同一个常数。`
+                };
+              },
+              // 13. Linear approximation overestimate/underestimate
+              (rng) => {
+                const isTrue = rng() < 0.5;
+                return {
+                  tag: '切线近似高低估',
+                  statement: `If $f''(x) > 0$ near $x = a$, then the tangent line approximation to $f$ at $x = a$ gives an ${isTrue ? 'underestimate' : 'overestimate'} of $f(x)$ near $a$.`,
+                  answer: isTrue,
+                  explanation: `$f''>0$ 曲线凹向上（碗状），切线垫在碗底下，所以切线算出来的值偏小（underestimate）。`
+                };
+              },
+              // 14. Absolute max at endpoints
+              (rng) => {
+                return {
+                  tag: '闭区间最值',
+                  statement: `The absolute maximum of a continuous function on $[a, b]$ must occur at a critical number inside $(a, b)$.`,
+                  answer: false,
+                  explanation: `闭区间最值除了看内部临界点，还必须比**两个端点** $f(a)$ 和 $f(b)$！单调函数的最值全在端点上。`
+                };
+              }
+            ]
+          },
+          {
+            id: 't4',
+            shortName: '专题 4：积分学核心',
+            tag: 'Integrals & FTC',
+            generators: [
+              // 1. Power rule fails at r = -1
+              (rng) => {
+                return {
+                  tag: '积分幂法则禁区',
+                  statement: `The power rule $\\displaystyle\\int x^r\\,dx = \\frac{x^{r+1}}{r+1} + C$ holds for every real number $r$.`,
+                  answer: false,
+                  explanation: `$r = -1$ 时分母 $r+1 = 0$ 直接爆炸！$\\int x^{-1}dx = \\ln|x| + C$ 是特例。`
+                };
+              },
+              // 2. Odd/even symmetry on [-a, a]
+              (rng) => {
+                const a = randInt(rng, 1, 6);
+                const mode = randInt(rng, 0, 2);
+                if (mode === 0) {
+                  return {
+                    tag: '奇偶对称积分',
+                    statement: `$\\displaystyle\\int_{-${a}}^{${a}} x^3 \\cos(x)\\,dx = 0$.`,
+                    answer: true,
+                    explanation: `$x^3$ 是奇函数，$\\cos x$ 是偶函数，奇 $\\times$ 偶 $=$ 奇函数，在对称区间 $[-${a}, ${a}]$ 上积分直接秒 $0$。`
+                  };
+                } else if (mode === 1) {
+                  return {
+                    tag: '奇偶对称积分',
+                    statement: `$\\displaystyle\\int_{-${a}}^{${a}} (\\sin x + \\cos x)^2\\,dx = 0$.`,
+                    answer: false,
+                    explanation: `平方项是非负的，而且展开是 $1 + \\sin(2x)$，$\\sin(2x)$ 积分为 $0$，但常数 $1$ 积分出来是 $${2 * a} \\neq 0$！`
+                  };
+                } else {
+                  return {
+                    tag: '奇偶对称积分',
+                    statement: `If $f$ is continuous and even on $[-${a}, ${a}]$, then $\\displaystyle\\int_{-${a}}^{${a}} f(x)\\,dx = 2\\int_0^{${a}} f(x)\\,dx$.`,
+                    answer: true,
+                    explanation: `偶函数左右完全对称，算一半乘以 $2$，标准操作。`
+                  };
+                }
+              },
+              // 3. Definite integral constant term c(b-a)
+              (rng) => {
+                const a = randInt(rng, 1, 3);
+                const b = a + randInt(rng, 2, 5);
+                const c = randInt(rng, 2, 6);
+                const isTrue = rng() < 0.45;
+                return {
+                  tag: '常数项定积分',
+                  statement: `If $\\displaystyle\\int_{${a}}^{${b}} f(x)\\,dx = 5$, then $\\displaystyle\\int_{${a}}^{${b}} (f(x) + ${c})\\,dx = ${isTrue ? 5 + c * (b - a) : 5 + c}$.`,
+                  answer: isTrue,
+                  explanation: `常数 $${c}$ 在 $[${a}, ${b}]$ 上积分是 $${c} \\times (${b}-${a}) = ${c * (b - a)}$，千万别忘了乘区间长度 $(b-a)$！所以结果是 $${5 + c * (b - a)}$。`
+                };
+              },
+              // 4. Reversed limits
+              (rng) => {
+                const a = randInt(rng, 1, 4);
+                const b = a + randInt(rng, 2, 5);
+                const isTrue = rng() < 0.5;
+                return {
+                  tag: '上下限对调',
+                  statement: `$\\displaystyle\\int_{${b}}^{${a}} f(x)\\,dx = ${isTrue ? '-' : ''}\\int_{${a}}^{${b}} f(x)\\,dx$.`,
+                  answer: isTrue,
+                  explanation: `定积分上下限一颠倒，前面必须加负号。`
+                };
+              },
+              // 5. FFTC with chain rule (upper limit g(x))
+              (rng) => {
+                const a = randInt(rng, 1, 5);
+                const k = randInt(rng, 2, 4);
+                const isTrue = rng() < 0.45;
+                return {
+                  tag: '微积分基本定理 FFTC',
+                  statement: `$\\displaystyle\\frac{d}{dx}\\int_{${a}}^{x^{${k}}} \\sin(t^2)\\,dt = ${isTrue ? `${k}x^{${k - 1}}\\sin(x^{${2 * k}})` : `\\sin(x^{${2 * k}})`}$.`,
+                  answer: isTrue,
+                  explanation: isTrue
+                    ? `把上限 $x^{${k}}$ 代进 $t$，再乘上限的导数 $${k}x^{${k - 1}}$，链式法则满分。`
+                    : `忘了乘上限的导数！上限不是单纯的 $x$ 而是 $x^{${k}}$，外面必须乘一个 $(x^{${k}})' = ${k}x^{${k - 1}}$。`
+                };
+              },
+              // 6. FFTC variable in lower limit
+              (rng) => {
+                const a = randInt(rng, 2, 7);
+                const isTrue = rng() < 0.45;
+                return {
+                  tag: 'FFTC 下限带变量',
+                  statement: `$\\displaystyle\\frac{d}{dx}\\int_{x}^{${a}} e^{t^2}\\,dt = ${isTrue ? '-' : ''}e^{x^2}$.`,
+                  answer: isTrue,
+                  explanation: `变量 $x$ 在**下限**！必须先颠倒上下限加个负号，再求导，所以答案是 $-e^{x^2}$。`
+                };
+              },
+              // 7. SFTC int f''(x) dx = f'(b) - f'(a)
+              (rng) => {
+                const a = randInt(rng, 0, 2);
+                const b = a + randInt(rng, 2, 5);
+                const isTrue = rng() < 0.5;
+                return {
+                  tag: '微积分基本定理 SFTC',
+                  statement: `If $f''$ is continuous on $[${a}, ${b}]$, then $\\displaystyle\\int_{${a}}^{${b}} f''(x)\\,dx = ${isTrue ? `f'(${b}) - f'(${a})` : `f(${b}) - f(${a})`}$.`,
+                  answer: isTrue,
+                  explanation: `$f''$ 的原函数是 $f'$（不是 $f$），所以牛顿-莱布尼茨公式算出来是 $f'(${b}) - f'(${a})$。`
+                };
+              },
+              // 8. Average value formula
+              (rng) => {
+                const a = randInt(rng, 1, 3);
+                const b = a + randInt(rng, 2, 5);
+                const isTrue = rng() < 0.45;
+                return {
+                  tag: '函数平均值',
+                  statement: `The average value of a continuous function $f$ on $[${a}, ${b}]$ is $${isTrue ? `\\frac{1}{${b - a}}` : ''}\\displaystyle\\int_{${a}}^{${b}} f(x)\\,dx$.`,
+                  answer: isTrue,
+                  explanation: `平均值 = 总积分除以区间长度 $(b-a) = ${b - a}$，忘了除以 ${b - a} 算出来的是面积不是平均值！`
+                };
+              },
+              // 9. u-substitution limits update
+              (rng) => {
+                const b = randInt(rng, 2, 4);
+                const isTrue = rng() < 0.45;
+                return {
+                  tag: '换元法变限',
+                  statement: `Using the substitution $u = x^2$, $\\displaystyle\\int_0^{${b}} 2x e^{x^2}\\,dx = \\int_0^{${isTrue ? b * b : b}} e^u\\,du$.`,
+                  answer: isTrue,
+                  explanation: `定积分换元必须“换元必换限”：$x=${b}$ 时 $u = ${b}^2 = ${b * b}$，上限绝不能偷懒还写 $${b}$！`
+                };
+              },
+              // 10. Signed area int f = 0 does not imply f = 0
+              (rng) => {
+                const a = randInt(rng, 0, 2);
+                const b = a + randInt(rng, 2, 4);
+                return {
+                  tag: '有向面积陷阱',
+                  statement: `If $f$ is continuous on $[${a}, ${b}]$ and $\\displaystyle\\int_{${a}}^{${b}} f(x)\\,dx = 0$, then $f(x) = 0$ for all $x \\in [${a}, ${b}]$.`,
+                  answer: false,
+                  explanation: `定积分是“有向面积”，$x$ 轴上面的正面积和下面的负面积刚好抵消也能积出 $0$，不要求 $f$ 处处为 $0$。`
+                };
+              },
+              // 11. Integral of product != product of integrals
+              (rng) => {
+                const a = randInt(rng, 0, 2);
+                const b = a + randInt(rng, 2, 4);
+                return {
+                  tag: '乘积积分大忌',
+                  statement: `For any continuous functions $f$ and $g$, $\\displaystyle\\int_{${a}}^{${b}} f(x)g(x)\\,dx = \\left(\\int_{${a}}^{${b}} f(x)\\,dx\\right)\\!\\left(\\int_{${a}}^{${b}} g(x)\\,dx\\right)$.`,
+                  answer: false,
+                  explanation: `积分没有“乘积拆开”这种法则！能拆开的只有加减法和提常数。`
+                };
+              },
+              // 12. Comparison property
+              (rng) => {
+                const a = randInt(rng, 0, 3);
+                const b = a + randInt(rng, 2, 5);
+                return {
+                  tag: '积分保号/比较性',
+                  statement: `If $f(x) \\le g(x)$ for all $x \\in [${a}, ${b}]$, then $\\displaystyle\\int_{${a}}^{${b}} f(x)\\,dx \\le \\int_{${a}}^{${b}} g(x)\\,dx$.`,
+                  answer: true,
+                  explanation: `前提是下限 ${a} < 上限 ${b}，函数小则积分小，完全成立。`
+                };
+              },
+              // 13. Dummy variable independence
+              (rng) => {
+                const a = randInt(rng, 1, 3);
+                const b = a + randInt(rng, 2, 5);
+                return {
+                  tag: '积分哑变量',
+                  statement: `$\\displaystyle\\int_{${a}}^{${b}} f(x)\\,dx = \\int_{${a}}^{${b}} f(t)\\,dt$.`,
+                  answer: true,
+                  explanation: `定积分算出来是个具体的数，里面的 $x$ 或 $t$ 只是占位符（哑变量），随便换字母不影响结果。`
+                };
+              },
+              // 14. int_a^a f(x) dx = 0
+              (rng) => {
+                const a = randInt(rng, 1, 9);
+                return {
+                  tag: '零长度区间积分',
+                  statement: `For any function $f$ defined at $x = ${a}$, $\\displaystyle\\int_{${a}}^{${a}} f(x)\\,dx = 0$.`,
+                  answer: true,
+                  explanation: `区间宽度为 $0$，面积直接是 $0$，秒选 True。`
+                };
+              }
+            ]
+          }
+        ]
+      },
+
+      // =======================================================================
+      // COURSE 2: MTH028 LINEAR ALGEBRA I
+      // =======================================================================
+      MTH028: {
+        id: 'MTH028',
+        name: 'MTH028 线性代数 I',
+        topics: [
+          {
+            id: 't1',
+            shortName: '专题 1：线性方程组、RREF与解的结构',
+            tag: 'Systems & RREF',
+            generators: [
+              // 1. All-zero row [0 0 ... 0 | 0] vs [0 0 ... 0 | b]
+              (rng) => {
+                const b = randInt(rng, 1, 7);
+                const isZeroRight = rng() < 0.55;
+                return {
+                  tag: '相容性判定',
+                  statement: `If the RREF of an augmented matrix $[A \\mid \\mathbf{b}]$ contains the row $[0\\ \\ 0\\ \\ 0\\ \\mid\\ ${isZeroRight ? 0 : b}]$, then the linear system is inconsistent.`,
+                  answer: !isZeroRight,
+                  explanation: isZeroRight
+                    ? `大坑！$[0\\ 0\\ 0 \\mid 0]$ 代表 $0 = 0$，完全合法不矛盾！只有 $[0\\ 0\\ 0 \\mid \\text{非零数}]$ 才是无解。`
+                    : `$[0\\ 0\\ 0 \\mid ${b}]$ 翻译过来就是 $0 = ${b}$，直接矛盾，妥妥的无解 (inconsistent)。`
+                };
+              },
+              // 2. Uniqueness of RREF vs REF
+              (rng) => {
+                const isRREF = rng() < 0.5;
+                return {
+                  tag: 'RREF 唯一性',
+                  statement: `Every matrix is row equivalent to a unique matrix in ${isRREF ? 'reduced row echelon form (RREF)' : 'row echelon form (REF)'}.`,
+                  answer: isRREF,
+                  explanation: isRREF
+                    ? `RREF（最简行阶梯形）是全局唯一的，不管你怎么化简最后都长一样。`
+                    : `REF（普通行阶梯形）不唯一！把某一行乘个 2 还是 REF；只有 **RREF** 才唯一。`
+                };
+              },
+              // 3. Homogeneous system Ax=0 always consistent
+              (rng) => {
+                const m = randInt(rng, 2, 5);
+                const n = randInt(rng, 2, 5);
+                return {
+                  tag: '齐次方程组',
+                  statement: `For any ${m} \\times ${n} matrix $A$, the homogeneous system $A\\mathbf{x} = \\mathbf{0}$ is always consistent.`,
+                  answer: true,
+                  explanation: `齐次方程组 $A\\mathbf{x}=\\mathbf{0}$ 至少永远有一个零解 $\\mathbf{x}=\\mathbf{0}$，绝不可能无解。`
+                };
+              },
+              // 4. Homogeneous nontrivial iff free variable
+              (rng) => {
+                return {
+                  tag: '非平凡解判定',
+                  statement: `The homogeneous equation $A\\mathbf{x} = \\mathbf{0}$ has a nontrivial solution if and only if the equation has at least one free variable.`,
+                  answer: true,
+                  explanation: `没自由变量就只能全被迫等于 $0$（只有零解）；只要有至少 1 个自由变量，就能随便取值造出非零解。`
+                };
+              },
+              // 5. Existence for EVERY b iff pivot in every ROW (vs column trap)
+              (rng) => {
+                const m = randInt(rng, 3, 5);
+                const n = m + randInt(rng, 1, 2);
+                const isRow = rng() < 0.45;
+                return {
+                  tag: '解的存在性',
+                  statement: `For an $m \\times n$ matrix $A$, the equation $A\\mathbf{x} = \\mathbf{b}$ has a solution for every $\\mathbf{b} \\in \\mathbb{R}^m$ if and only if $A$ has a pivot position in every ${isRow ? 'row' : 'column'}.`,
+                  answer: isRow,
+                  explanation: isRow
+                    ? `“每行都有主元” $\\Leftrightarrow$ 永远不会出现 $[0\\dots 0 \\mid b]$ 矛盾行 $\\Leftrightarrow$ 对任意 $\\mathbf{b}$ 都有解。`
+                    : `搞反了！“每列有主元”管的是解**唯一**（无自由变量），管“对任意 $\\mathbf{b}$ 都**有解**”的是“**每行**都有主元”。`
+                };
+              },
+              // 6. Underdetermined homogeneous system m < n
+              (rng) => {
+                const m = randInt(rng, 2, 4);
+                const n = m + randInt(rng, 1, 3);
+                return {
+                  tag: '低胖齐次方程',
+                  statement: `If $A$ is a ${m} \\times ${n} matrix, then $A\\mathbf{x} = \\mathbf{0}$ must have infinitely many solutions.`,
+                  answer: true,
+                  explanation: `方程个数 (${m}) < 未知数个数 (${n})，最多 ${m} 个主元，必有至少 ${n - m} 个自由变量，所以必有无穷多解！`
+                };
+              },
+              // 7. Number of solutions cannot be 2
+              (rng) => {
+                const k = randInt(rng, 2, 5);
+                return {
+                  tag: '解的个数',
+                  statement: `It is possible for a linear system $A\\mathbf{x} = \\mathbf{b}$ to have exactly ${k} distinct solutions.`,
+                  answer: false,
+                  explanation: `线性方程组的解只能是 **0 个、1 个、或者无穷多个**，绝不可能刚好有 ${k} 个解！`
+                };
+              },
+              // 8. Parametric vector form translation
+              (rng) => {
+                return {
+                  tag: '解集几何结构',
+                  statement: `If $A\\mathbf{x} = \\mathbf{b}$ is consistent, then its solution set is obtained by translating the solution set of $A\\mathbf{x} = \\mathbf{0}$ by any particular solution $\\mathbf{p}$.`,
+                  answer: true,
+                  explanation: `非齐次通解 = 特解 $\\mathbf{p}$ + 齐次通解 $\\mathbf{v}_h$，几何上就是把齐次解空间整体平移一下。`
+                };
+              },
+              // 9. Elementary row operations preserve solution set
+              (rng) => {
+                return {
+                  tag: '初等行变换',
+                  statement: `Elementary row operations on an augmented matrix never change the solution set of the associated linear system.`,
+                  answer: true,
+                  explanation: `所有初等行变换都是可逆的，只改方程长相，绝不改变解集。`
+                };
+              },
+              // 10. Free variables count = n - pivots
+              (rng) => {
+                const m = randInt(rng, 4, 6);
+                const n = randInt(rng, 5, 7);
+                const r = randInt(rng, 2, Math.min(m, n) - 1);
+                const isTrue = rng() < 0.5;
+                const claimed = isTrue ? (n - r) : (m - r === n - r ? n - r + 1 : m - r);
+                return {
+                  tag: '自由变量个数',
+                  statement: `If a ${m} \\times ${n} coefficient matrix $A$ has ${r} pivot positions, then $A\\mathbf{x} = \\mathbf{0}$ has ${claimed} free variables.`,
+                  answer: isTrue,
+                  explanation: `自由变量个数 = **列数** (${n}) - 主元数 (${r}) = ${n - r}，永远拿“列数”减，别拿行数减！`
+                };
+              },
+              // 11. Consistent + no free variables => unique solution
+              (rng) => {
+                return {
+                  tag: '唯一解判定',
+                  statement: `If a linear system $A\\mathbf{x} = \\mathbf{b}$ is consistent and has no free variables, then it has a unique solution.`,
+                  answer: true,
+                  explanation: `已经相容（有解）且没有自由变量（不能乱取值），那解必然唯一。`
+                };
+              },
+              // 12. Consistent + free variable => infinitely many solutions
+              (rng) => {
+                return {
+                  tag: '无穷多解判定',
+                  statement: `If $A\\mathbf{x} = \\mathbf{b}$ has at least one free variable, then it must have infinitely many solutions.`,
+                  answer: false,
+                  explanation: `漏了前提！如果方程组本身**无解**（最后一行出现 $[0\\dots 0 \\mid 1]$），就算前面有十个自由变量，它照样是无解！`
+                };
+              },
+              // 13. Pivot in rightmost column of augmented matrix
+              (rng) => {
+                return {
+                  tag: '增广矩阵主元',
+                  statement: `A linear system is consistent if and only if the rightmost column of its augmented matrix is NOT a pivot column.`,
+                  answer: true,
+                  explanation: `最右列出现主元就意味着出现了 $[0\\dots 0 \\mid 1]$ 矛盾行，所以没主元 $\\Leftrightarrow$ 相容有解。`
+                };
+              },
+              // 14. Tall matrix A (m > n) cannot be consistent for all b
+              (rng) => {
+                const n = randInt(rng, 2, 4);
+                const m = n + randInt(rng, 1, 3);
+                return {
+                  tag: '瘦高矩阵解的存在性',
+                  statement: `If $A$ is a ${m} \\times ${n} matrix, then $A\\mathbf{x} = \\mathbf{b}$ has a solution for every $\\mathbf{b} \\in \\mathbb{R}^{${m}}$.`,
+                  answer: false,
+                  explanation: `瘦高矩阵最多只能有 ${n} 个主元，填不满 ${m} 行，所以必然存在某些 $\\mathbf{b}$ 让方程无解。`
+                };
+              }
+            ]
+          },
+          {
+            id: 't2',
+            shortName: '专题 2：线性无关、Span、基与线性变换',
+            tag: 'Indep, Span & Basis',
+            generators: [
+              // 1. Fat matrix rule: p > n must be linearly dependent
+              (rng) => {
+                const n = randInt(rng, 3, 6);
+                const p = n + randInt(rng, 1, 3);
+                const claimDep = rng() < 0.55;
+                return {
+                  tag: '低胖必相关',
+                  statement: `Any set of ${p} vectors in $\\mathbb{R}^{${n}}$ must be linearly ${claimDep ? 'dependent' : 'independent'}.`,
+                  answer: claimDep,
+                  explanation: `铁律“低胖必相关”：向量个数 (${p}) > 维度 (${n})，没有任何例外，必然线性相关！`
+                };
+              },
+              // 2. Tall matrix trap: p <= n MUST be independent (False!)
+              (rng) => {
+                const n = randInt(rng, 4, 7);
+                const p = randInt(rng, 2, n - 1);
+                return {
+                  tag: '瘦高陷阱',
+                  statement: `Any set of ${p} vectors in $\\mathbb{R}^{${n}}$ must be linearly independent.`,
+                  answer: false,
+                  explanation: `个数 $\\le$ 维度只是“有资格”无关，不代表“一定”无关！往 $\\mathbb{R}^{${n}}$ 里塞 ${p} 个零向量或成倍数的向量，照样相关。`
+                };
+              },
+              // 3. Insufficient vectors to span R^n
+              (rng) => {
+                const n = randInt(rng, 4, 6);
+                const p = n - 1;
+                return {
+                  tag: '人数不够不能 Span',
+                  statement: `A set of ${p} linearly independent vectors in $\\mathbb{R}^{${n}}$ can span $\\mathbb{R}^{${n}}$.`,
+                  answer: false,
+                  explanation: `想张成 $\\mathbb{R}^{${n}}$ 至少得凑齐 ${n} 个向量，区区 ${p} 个人就算再独立也撑不起 ${n} 维空间。`
+                };
+              },
+              // 4. Exact count n vectors in R^n: span => basis / indep => basis
+              (rng) => {
+                const n = randInt(rng, 3, 6);
+                const mode = rng() < 0.5 ? 'span $\\mathbb{R}^{' + n + '}$' : 'are linearly independent';
+                return {
+                  tag: '人数刚好卡死变基',
+                  statement: `If ${n} vectors in $\\mathbb{R}^{${n}}$ ${mode}, then they must form a basis for $\\mathbb{R}^{${n}}$.`,
+                  answer: true,
+                  explanation: `人数 (${n}) 刚好等于空间维度 (${n}) 时，Span 和线性无关自动互相绑定，满足一个就直接是基！`
+                };
+              },
+              // 5. Dependent set trap: v3 must be linear comb of v1, v2 (False!)
+              (rng) => {
+                return {
+                  tag: '线性相关定义陷阱',
+                  statement: `If $\\{\\mathbf{v}_1, \\mathbf{v}_2, \\mathbf{v}_3\\}$ is linearly dependent, then $\\mathbf{v}_3$ must be a linear combination of $\\mathbf{v}_1$ and $\\mathbf{v}_2$.`,
+                  answer: false,
+                  explanation: `线性相关只保证“至少有一个”能被别人拼出来，没指定必须是 $\\mathbf{v}_3$！比如 $\\mathbf{v}_1, \\mathbf{v}_2$ 自己成倍数，$\\mathbf{v}_3$ 跟它俩完全无关。`
+                };
+              },
+              // 6. Subset / Superset rules
+              (rng) => {
+                const mode = randInt(rng, 0, 2);
+                if (mode === 0) {
+                  return {
+                    tag: '子集与超集',
+                    statement: `If $\\{\\mathbf{v}_1, \\mathbf{v}_2, \\mathbf{v}_3\\}$ is linearly independent, then $\\{\\mathbf{v}_1, \\mathbf{v}_2\\}$ is also linearly independent.`,
+                    answer: true,
+                    explanation: `无关组的子集（删掉向量）必然依然无关。`
+                  };
+                } else if (mode === 1) {
+                  return {
+                    tag: '子集与超集',
+                    statement: `If $\\{\\mathbf{v}_1, \\mathbf{v}_2\\}$ is linearly independent, then $\\{\\mathbf{v}_1, \\mathbf{v}_2, \\mathbf{v}_3\\}$ must also be linearly independent.`,
+                    answer: false,
+                    explanation: `往无关组里硬塞新向量随时可能变相关（比如塞个 $\\mathbf{0}$ 进去直接毁掉）。`
+                  };
+                } else {
+                  return {
+                    tag: '子集与超集',
+                    statement: `If $\\{\\mathbf{v}_1, \\mathbf{v}_2\\}$ is linearly dependent, then $\\{\\mathbf{v}_1, \\mathbf{v}_2, \\mathbf{v}_3\\}$ must also be linearly dependent.`,
+                    answer: true,
+                    explanation: `相关组的超集（往相关组里加人）必然依然相关，拖油瓶已经在了。`
+                  };
+                }
+              },
+              // 7. Basis for Col A from RREF trap
+              (rng) => {
+                return {
+                  tag: 'Col A 基的头号大坑',
+                  statement: `The pivot columns of the reduced row echelon form (RREF) of a matrix $A$ always form a basis for $\\text{Col } A$.`,
+                  answer: false,
+                  explanation: `头号必考坑！行变换会彻底改变列空间！必须用**原矩阵 $A$** 中对应的主元列，绝不能用 RREF 的列。`
+                };
+              },
+              // 8. Subspace trap: not containing 0 / nonlinear
+              (rng) => {
+                const c = randInt(rng, 1, 5);
+                const mode = randInt(rng, 0, 2);
+                if (mode === 0) {
+                  return {
+                    tag: '子空间判定',
+                    statement: `The set $W = \\{(x_1, x_2, x_3)^T \\in \\mathbb{R}^3 : x_1 + x_2 = ${c}\\}$ is a subspace of $\\mathbb{R}^3$.`,
+                    answer: false,
+                    explanation: `第一关就挂了！把零向量 $(0,0,0)$ 代进去：$0 + 0 = 0 \\neq ${c}$，连 $\\mathbf{0}$ 都不在里面，绝不是子空间。`
+                  };
+                } else if (mode === 1) {
+                  return {
+                    tag: '子空间判定',
+                    statement: `The set $W = \\{(x_1, x_2)^T \\in \\mathbb{R}^2 : x_1 \\ge 0,\\ x_2 \\ge 0\\}$ is a subspace of $\\mathbb{R}^2$.`,
+                    answer: false,
+                    explanation: `对数乘不封闭！把 $(1,1)$ 乘个 $-1$ 变成 $(-1,-1)$ 直接跑出第一象限了，不是子空间。`
+                  };
+                } else {
+                  return {
+                    tag: '子空间判定',
+                    statement: `The set $W = \\{(x_1, x_2, x_3)^T \\in \\mathbb{R}^3 : x_1 - ${c}x_2 + 2x_3 = 0\\}$ is a subspace of $\\mathbb{R}^3$.`,
+                    answer: true,
+                    explanation: `过原点的齐次线性方程解集（就是 $\\text{Nul } A$），天然满足所有子空间条件。`
+                  };
+                }
+              },
+              // 9. One-to-one vs Onto
+              (rng) => {
+                const isOneToOne = rng() < 0.5;
+                const matchCol = rng() < 0.5;
+                if (isOneToOne) {
+                  return {
+                    tag: '线性变换单射',
+                    statement: `A linear transformation $T(\\mathbf{x}) = A\\mathbf{x}$ is one-to-one if and only if $A$ has a pivot in every ${matchCol ? 'column' : 'row'}.`,
+                    answer: matchCol,
+                    explanation: matchCol
+                      ? `单射 (one-to-one) $\\Leftrightarrow$ 列线性无关 $\\Leftrightarrow$ 每**列**有主元 $\\Leftrightarrow \\text{Nul } A = \\{\\mathbf{0}\\}$。`
+                      : `搞反了！单射 (one-to-one) 看的是每**列**有主元，每行有主元管的是满射 (onto)。`
+                  };
+                } else {
+                  return {
+                    tag: '线性变换满射',
+                    statement: `A linear transformation $T(\\mathbf{x}) = A\\mathbf{x}$ maps $\\mathbb{R}^n$ onto $\\mathbb{R}^m$ if and only if $A$ has a pivot in every ${matchCol ? 'column' : 'row'}.`,
+                    answer: !matchCol,
+                    explanation: !matchCol
+                      ? `满射 (onto) $\\Leftrightarrow$ 列向量 Span $\\mathbb{R}^m \\Leftrightarrow$ 每**行**有主元。`
+                      : `搞反了！满射 (onto) 看的是每**行**有主元，每列有主元管的是单射 (one-to-one)。`
+                  };
+                }
+              },
+              // 10. Removing redundant vectors from spanning set
+              (rng) => {
+                const n = randInt(rng, 3, 4);
+                const extra = randInt(rng, 1, 3);
+                const p = n + extra;
+                return {
+                  tag: '删多余向量变基',
+                  statement: `If a set of ${p} vectors spans $\\mathbb{R}^{${n}}$, then we can remove ${extra} vector(s) from the set so that the remaining ${n} vectors form a basis for $\\mathbb{R}^{${n}}$.`,
+                  answer: true,
+                  explanation: `Span 定理：多余的向量都能被别人拼出来，把多余的 ${extra} 个删掉，剩下的 ${n} 个刚好构成 $\\mathbb{R}^{${n}}$ 的基。`
+                };
+              },
+              // 11. T(0) = 0 for linear transformation
+              (rng) => {
+                return {
+                  tag: '线性变换性质',
+                  statement: `Every linear transformation $T: \\mathbb{R}^n \\to \\mathbb{R}^m$ satisfies $T(\\mathbf{0}) = \\mathbf{0}$.`,
+                  answer: true,
+                  explanation: `线性变换必把零向量映到零向量；只要发现 $T(\\mathbf{0}) \\neq \\mathbf{0}$，直接秒判不是线性变换。`
+                };
+              },
+              // 12. Rank-Nullity theorem
+              (rng) => {
+                const m = randInt(rng, 3, 5);
+                const n = randInt(rng, 5, 7);
+                const r = randInt(rng, 2, Math.min(m, n));
+                const isTrue = rng() < 0.5;
+                const claimed = isTrue ? (n - r) : (m - r === n - r ? n - r + 1 : m - r);
+                return {
+                  tag: '秩-零化度定理',
+                  statement: `If $A$ is a ${m} \\times ${n} matrix with $\\text{rank}(A) = ${r}$, then $\\dim(\\text{Nul } A) = ${claimed}$.`,
+                  answer: isTrue,
+                  explanation: `秩-零化度定理：$\\text{rank}(A) + \\dim(\\text{Nul } A) = \\text{列数 } ${n}$，所以 $\\dim(\\text{Nul } A) = ${n} - ${r} = ${n - r}$。`
+                };
+              },
+              // 13. Zero vector in set => dependent
+              (rng) => {
+                const n = randInt(rng, 3, 5);
+                return {
+                  tag: '零向量秒杀',
+                  statement: `Any set of vectors in $\\mathbb{R}^{${n}}$ that contains the zero vector $\\mathbf{0}$ is linearly dependent.`,
+                  answer: true,
+                  explanation: `只要集合里混进了 $\\mathbf{0}$，给它配系数 $1$、其他全配 $0$ 就能凑出非零组合，秒判线性相关。`
+                };
+              },
+              // 14. Columns of m x n linearly independent => Ax=b unique for all b (False for non-square!)
+              (rng) => {
+                const n = randInt(rng, 2, 4);
+                const m = n + randInt(rng, 1, 2);
+                return {
+                  tag: '瘦高唯一解陷阱',
+                  statement: `If the columns of a ${m} \\times ${n} matrix $A$ are linearly independent, then $A\\mathbf{x} = \\mathbf{b}$ has a unique solution for every $\\mathbf{b} \\in \\mathbb{R}^{${m}}$.`,
+                  answer: false,
+                  explanation: `列无关只保证“如果有解，解唯一”，不保证“一定有解”！${m} \\times ${n} 是瘦高矩阵，对很多 $\\mathbf{b}$ 压根无解。`
+                };
+              }
+            ]
+          },
+          {
+            id: 't3',
+            shortName: '专题 3：矩阵运算、逆矩阵与可逆矩阵定理',
+            tag: 'Matrix Algebra & IMT',
+            generators: [
+              // 1. Non-square invertibility trap
+              (rng) => {
+                const a = randInt(rng, 3, 5);
+                const b = a + randInt(rng, 1, 2);
+                const dims = rng() < 0.5 ? `${b} \\times ${a}` : `${a} \\times ${b}`;
+                return {
+                  tag: '非方阵不可逆',
+                  statement: `If the columns of a ${dims} matrix $A$ are linearly independent, then $A$ is invertible.`,
+                  answer: false,
+                  explanation: `考场铁律：只有 $n \\times n$ **方阵**才有资格谈可逆！看到 ${dims} 问 invertible，连算都不用算直接 False。`
+                };
+              },
+              // 2. AB = BA always (False)
+              (rng) => {
+                const n = randInt(rng, 2, 4);
+                return {
+                  tag: '矩阵乘法交换律',
+                  statement: `For any ${n} \\times ${n} matrices $A$ and $B$, $AB = BA$.`,
+                  answer: false,
+                  explanation: `矩阵乘法不满足交换律，$AB$ 和 $BA$ 一般根本不相等。`
+                };
+              },
+              // 3. Cancellation AB = AC => B = C (False)
+              (rng) => {
+                const n = randInt(rng, 2, 4);
+                return {
+                  tag: '矩阵消去律陷阱',
+                  statement: `If $A, B, C$ are ${n} \\times ${n} matrices with $A \\neq 0$ and $AB = AC$, then $B = C$.`,
+                  answer: false,
+                  explanation: `$A \\neq 0$ 不够，必须要求 $A$ **可逆**才能两边左乘 $A^{-1}$ 消掉 $A$！`
+                };
+              },
+              // 4. Zero divisor AB = 0 => A=0 or B=0 (False)
+              (rng) => {
+                const n = randInt(rng, 2, 4);
+                return {
+                  tag: '零因子陷阱',
+                  statement: `If $A$ and $B$ are ${n} \\times ${n} matrices such that $AB = 0$, then either $A = 0$ or $B = 0$.`,
+                  answer: false,
+                  explanation: `两个非零矩阵相乘完全可以等于零矩阵！比如 $\\begin{bmatrix}1&0\\\\0&0\\end{bmatrix}\\begin{bmatrix}0&0\\\\0&1\\end{bmatrix}=0$。`
+                };
+              },
+              // 5. Socks-and-shoes (AB)^T = B^T A^T
+              (rng) => {
+                const isTrue = rng() < 0.45;
+                return {
+                  tag: '穿脱鞋法则（转置）',
+                  statement: `If $A$ and $B$ are matrices of compatible sizes, then $(AB)^T = ${isTrue ? 'B^T A^T' : 'A^T B^T'}$.`,
+                  answer: isTrue,
+                  explanation: `穿脱鞋法则：转置拆括号必须**倒序**，$(AB)^T = B^T A^T$！`
+                };
+              },
+              // 6. Socks-and-shoes (AB)^-1 = B^-1 A^-1
+              (rng) => {
+                const isTrue = rng() < 0.45;
+                return {
+                  tag: '穿脱鞋法则（逆矩阵）',
+                  statement: `If $A$ and $B$ are invertible $n \\times n$ matrices, then $(AB)^{-1} = ${isTrue ? 'B^{-1} A^{-1}' : 'A^{-1} B^{-1}'}$.`,
+                  answer: isTrue,
+                  explanation: `穿脱鞋法则：求逆拆括号必须**倒序**，$(AB)^{-1} = B^{-1} A^{-1}$！`
+                };
+              },
+              // 7. (A+B)^-1 = A^-1 + B^-1 (False)
+              (rng) => {
+                return {
+                  tag: '逆矩阵加法陷阱',
+                  statement: `If $A$, $B$, and $A+B$ are invertible $n \\times n$ matrices, then $(A + B)^{-1} = A^{-1} + B^{-1}$.`,
+                  answer: false,
+                  explanation: `大忌！就像 $\\frac{1}{a+b} \\neq \\frac{1}{a}+\\frac{1}{b}$ 一样，矩阵求逆绝不能对加法拆开！`
+                };
+              },
+              // 8. (A^T)^-1 = (A^-1)^T
+              (rng) => {
+                return {
+                  tag: '转置与求逆交换',
+                  statement: `If $A$ is an invertible $n \\times n$ matrix, then $A^T$ is invertible and $(A^T)^{-1} = (A^{-1})^T$.`,
+                  answer: true,
+                  explanation: `转置和求逆可以自由交换顺序，完全正确。`
+                };
+              },
+              // 9. Symmetric vs Invertible (neither implies the other)
+              (rng) => {
+                const mode = rng() < 0.5;
+                return {
+                  tag: '对称与可逆无关',
+                  statement: mode
+                    ? `If an $n \\times n$ matrix $A$ is invertible, then $A$ must be symmetric.`
+                    : `If an $n \\times n$ matrix $A$ is symmetric, then $A$ must be invertible.`,
+                  answer: false,
+                  explanation: `对称和可逆毫无必然联系！零矩阵是对称的但不可逆；随便写个非对称上三角可逆矩阵也能反驳。`
+                };
+              },
+              // 10. IMT equivalence: square matrix Ax=b unique for all b
+              (rng) => {
+                const n = randInt(rng, 3, 6);
+                return {
+                  tag: '可逆矩阵定理 IMT',
+                  statement: `If $A$ is an ${n} \\times ${n} matrix whose columns are linearly independent, then $A\\mathbf{x} = \\mathbf{b}$ has a unique solution for every $\\mathbf{b} \\in \\mathbb{R}^{${n}}$.`,
+                  answer: true,
+                  explanation: `这次是 **${n} \\times ${n} 方阵**！方阵列无关 $\\Leftrightarrow$ 可逆 $\\Leftrightarrow$ 对任意 $\\mathbf{b}$ 都有唯一解 $A^{-1}\\mathbf{b}$。`
+                };
+              },
+              // 11. IMT equivalence: Nul A = {0} / Col A = R^n
+              (rng) => {
+                const n = randInt(rng, 3, 5);
+                const cond = rng() < 0.5 ? '\\text{Nul } A = \\{\\mathbf{0}\\}' : '\\text{Col } A = \\mathbb{R}^{' + n + '}';
+                return {
+                  tag: '可逆矩阵定理 IMT',
+                  statement: `An ${n} \\times ${n} matrix $A$ is invertible if and only if $${cond}$.`,
+                  answer: true,
+                  explanation: `方阵的 IMT 大礼包：可逆 $\\Leftrightarrow \\text{Nul } A=\\{\\mathbf{0}\\} \\Leftrightarrow \\text{Col } A=\\mathbb{R}^{${n}}$，全都绑死在一起。`
+                };
+              },
+              // 12. Elementary matrices are invertible
+              (rng) => {
+                return {
+                  tag: '初等矩阵',
+                  statement: `Every elementary matrix is invertible, and its inverse is also an elementary matrix.`,
+                  answer: true,
+                  explanation: `每种初等行变换都能一步还原回来，所以每个初等矩阵都可逆，且逆矩阵也是同类型的初等矩阵。`
+                };
+              },
+              // 13. A^T A is always symmetric
+              (rng) => {
+                const m = randInt(rng, 2, 5);
+                const n = randInt(rng, 2, 5);
+                return {
+                  tag: '对称矩阵构造',
+                  statement: `For any ${m} \\times ${n} matrix $A$, the matrix $A^T A$ is always symmetric.`,
+                  answer: true,
+                  explanation: `直接验证：$(A^T A)^T = A^T (A^T)^T = A^T A$，不管 $A$ 是不是方阵，$A^T A$ 永远是对称方阵！`
+                };
+              },
+              // 14. (A+B)^2 = A^2 + 2AB + B^2 trap
+              (rng) => {
+                return {
+                  tag: '完全平方公式陷阱',
+                  statement: `For any $n \\times n$ matrices $A$ and $B$, $(A + B)^2 = A^2 + 2AB + B^2$.`,
+                  answer: false,
+                  explanation: `展开是 $A^2 + AB + BA + B^2$！因为 $AB$ 不一定等于 $BA$，绝不能随便合并成 $2AB$。`
+                };
+              }
+            ]
+          },
+          {
+            id: 't4',
+            shortName: '专题 4：行列式、特征值与对角化',
+            tag: 'Det, Eigen & Diag',
+            generators: [
+              // 1. Row replacement leaves det unchanged
+              (rng) => {
+                const k = randInt(rng, 2, 6);
+                const isTrue = rng() < 0.45;
+                return {
+                  tag: '行变换与行列式',
+                  statement: `Adding ${k} times one row of a square matrix $A$ to another row ${isTrue ? 'does not change $\\det(A)$' : `multiplies $\\det(A)$ by ${k}`}.`,
+                  answer: isTrue,
+                  explanation: `倍加行变换（$R_i \\leftarrow R_i + ${k}R_j$）对行列式**毫无影响**！只有把某一行直接乘 ${k} 才会让行列式乘 ${k}。`
+                };
+              },
+              // 2. det(kA) = k^n det(A)
+              (rng) => {
+                const n = randInt(rng, 3, 5);
+                const k = randInt(rng, 2, 4);
+                const isTrue = rng() < 0.45;
+                return {
+                  tag: '数乘行列式大坑',
+                  statement: `If $A$ is an ${n} \\times ${n} matrix, then $\\det(${k}A) = ${isTrue ? `${k}^{${n}}` : `${k}`}\\det(A)$.`,
+                  answer: isTrue,
+                  explanation: `${k}A$ 是把**每一行**都乘了 ${k}，一共有 ${n} 行，提出来必须是 $${k}^{${n}}\\det(A)$，绝不是 $${k}\\det(A)$！`
+                };
+              },
+              // 3. det(A+B) = det(A) + det(B) (False)
+              (rng) => {
+                return {
+                  tag: '行列式加法大忌',
+                  statement: `For any $n \\times n$ matrices $A$ and $B$, $\\det(A + B) = \\det(A) + \\det(B)$.`,
+                  answer: false,
+                  explanation: `行列式只对**乘法**拆得开（$\\det(AB)=\\det A\\det B$），对加法绝对拆不开！`
+                };
+              },
+              // 4. det(AB) = det(A)det(B) & det(A^T) = det(A)
+              (rng) => {
+                const mode = rng() < 0.5;
+                return {
+                  tag: '行列式性质',
+                  statement: mode
+                    ? `For any $n \\times n$ matrices $A$ and $B$, $\\det(AB) = \\det(A)\\det(B)$.`
+                    : `For any $n \\times n$ matrix $A$, $\\det(A^T) = \\det(A)$.`,
+                  answer: true,
+                  explanation: mode
+                    ? `乘积的行列式等于行列式的乘积，铁律。`
+                    : `转置不改变行列式的值，铁律。`
+                };
+              },
+              // 5. Zero vector cannot be an eigenvector
+              (rng) => {
+                return {
+                  tag: '零向量不是特征向量',
+                  statement: `The zero vector $\\mathbf{0}$ is an eigenvector for every square matrix $A$.`,
+                  answer: false,
+                  explanation: `定义死规定：特征向量必须是**非零向量**！但注意：$\\mathbf{0}$ 属于特征空间 $E_\\lambda$。`
+                };
+              },
+              // 6. Zero eigenvalue <=> singular / not invertible
+              (rng) => {
+                const isTrue = rng() < 0.55;
+                return {
+                  tag: '零特征值判定',
+                  statement: `The number $\\lambda = 0$ is an eigenvalue of an $n \\times n$ matrix $A$ if and only if $A$ is ${isTrue ? 'not invertible' : 'invertible'}.`,
+                  answer: isTrue,
+                  explanation: `$\\lambda=0$ 是特征值 $\\Leftrightarrow A\\mathbf{x}=0\\mathbf{x}=\\mathbf{0}$ 有非零解 $\\Leftrightarrow \\det(A)=0 \\Leftrightarrow A$ **不可逆**！`
+                };
+              },
+              // 7. Row-equivalent matrices do NOT share eigenvalues
+              (rng) => {
+                return {
+                  tag: '行变换改特征值',
+                  statement: `Row-equivalent square matrices always have the same eigenvalues.`,
+                  answer: false,
+                  explanation: `头号大坑！初等行变换会彻底改变特征值，绝不能把 $A$ 化成阶梯形再去读对角线当特征值！`
+                };
+              },
+              // 8. Triangular matrix eigenvalues
+              (rng) => {
+                return {
+                  tag: '三角阵特征值',
+                  statement: `The eigenvalues of an upper or lower triangular matrix are the entries on its main diagonal.`,
+                  answer: true,
+                  explanation: `原矩阵本身就是三角阵时，$\\det(A-\\lambda I)$ 就是主对角线相乘，特征值直接读对角线，秒杀。`
+                };
+              },
+              // 9. Distinct eigenvalues => linearly independent eigenvectors
+              (rng) => {
+                return {
+                  tag: '不同特征值特征向量',
+                  statement: `Eigenvectors corresponding to distinct eigenvalues of a matrix $A$ are always linearly independent.`,
+                  answer: true,
+                  explanation: `不同特征值对应的特征向量天然线性无关，这是对角化最核心的定理之一。`
+                };
+              },
+              // 10. Sum of two eigenvectors for DISTINCT eigenvalues
+              (rng) => {
+                return {
+                  tag: '特征向量相加陷阱',
+                  statement: `If $\\mathbf{v}_1$ and $\\mathbf{v}_2$ are eigenvectors of $A$ corresponding to distinct eigenvalues $\\lambda_1 \\neq \\lambda_2$, then $\\mathbf{v}_1 + \\mathbf{v}_2$ is also an eigenvector of $A$.`,
+                  answer: false,
+                  explanation: `不同特征值的特征向量加起来不是特征向量：$A(\\mathbf{v}_1+\\mathbf{v}_2)=\\lambda_1\\mathbf{v}_1+\\lambda_2\\mathbf{v}_2$，提不出公因式！`
+                };
+              },
+              // 11. Similar matrices same char poly vs converse
+              (rng) => {
+                const isTrue = rng() < 0.45;
+                if (isTrue) {
+                  return {
+                    tag: '相似矩阵性质',
+                    statement: `If $A$ and $B$ are similar matrices ($B = P^{-1}AP$), then $A$ and $B$ have the same characteristic polynomial and the same eigenvalues.`,
+                    answer: true,
+                    explanation: `相似矩阵是同一个变换在不同基下的样子，特征多项式、特征值、行列式全都一模一样。`
+                  };
+                } else {
+                  return {
+                    tag: '相似矩阵逆命题陷阱',
+                    statement: `If two $n \\times n$ matrices $A$ and $B$ have the same characteristic polynomial, then $A$ and $B$ must be similar.`,
+                    answer: false,
+                    explanation: `反例秒杀：$I_2 = \\begin{bmatrix}1&0\\\\0&1\\end{bmatrix}$ 和 $\\begin{bmatrix}1&1\\\\0&1\\end{bmatrix}$ 特征多项式都是 $(\\lambda-1)^2$，但一个能对角化一个不能，绝不相似！`
+                  };
+                }
+              },
+              // 12. Diagonalization: n distinct eigenvalues is sufficient, NOT necessary
+              (rng) => {
+                const n = randInt(rng, 3, 5);
+                const isSufficient = rng() < 0.45;
+                return {
+                  tag: '对角化充要条件',
+                  statement: `Having ${n} distinct eigenvalues is a ${isSufficient ? 'sufficient' : 'necessary'} condition for an ${n} \\times ${n} matrix $A$ to be diagonalizable.`,
+                  answer: isSufficient,
+                  explanation: isSufficient
+                    ? `有 ${n} 个不同特征值就能直接凑够 ${n} 个无关特征向量，一定能对角化（充分条件）。`
+                    : `不是必要条件！反例单位阵 $I_{${n}}$，特征值全是 $1$（只有 1 个），但它自己就已经是对角阵了！`
+                };
+              },
+              // 13. Diagonalization: geometric multiplicity == algebraic multiplicity
+              (rng) => {
+                const n = randInt(rng, 3, 5);
+                return {
+                  tag: '对角化充要条件',
+                  statement: `An ${n} \\times ${n} matrix $A$ is diagonalizable if and only if $A$ has ${n} linearly independent eigenvectors.`,
+                  answer: true,
+                  explanation: `对角化的本质就是凑够 ${n} 个线性无关的特征向量拼成可逆矩阵 $P$，这是充要条件。`
+                };
+              },
+              // 14. Invertible <=> Diagonalizable (both False!)
+              (rng) => {
+                const mode = rng() < 0.5;
+                return {
+                  tag: '可逆与对角化无关',
+                  statement: mode
+                    ? `If an $n \\times n$ matrix $A$ is invertible, then $A$ must be diagonalizable.`
+                    : `If an $n \\times n$ matrix $A$ is diagonalizable, then $A$ must be invertible.`,
+                  answer: false,
+                  explanation: `可逆和对角化毫无必然联系！零矩阵能对角化但不可逆；$\\begin{bmatrix}1&1\\\\0&1\\end{bmatrix}$ 可逆但不能对角化。`
+                };
+              }
+            ]
+          }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT & LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'mth_tf_trainer_v1';
+    let store = loadStore();
+
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        scores: {},      // key: `${courseId}_${topicId}_${setNum}` -> { correct: number, total: 10 }
+        wrongBank: {}    // key: `${courseId}_${topicId}` -> Array of { id, setNum, tag, statement, answer, explanation }
+      };
+    }
+
+    function saveStore() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+      } catch (e) {}
+    }
+
+    let state = {
+      courseId: 'MTH028',
+      topicId: 't2',
+      setNum: 1,
+      questions: [],
+      userAnswers: {}, // index -> boolean
+      onlyWrong: false,
+      gridExpanded: true
+    };
+
+    // =========================================================================
+    // 4. QUESTION SET GENERATION (DETERMINISTIC 20 SETS x 10 UNIQUE QUESTIONS)
+    // =========================================================================
+    function generateSet(courseId, topicId, setNum) {
+      const course = COURSES[courseId];
+      const topic = course.topics.find(t => t.id === topicId);
+      const seed = hashString(`${courseId}::${topicId}::SET_${setNum}`);
+      const rng = mulberry32(seed);
+      const pickedGenerators = shuffle(rng, topic.generators).slice(0, 10);
+
+      return pickedGenerators.map((gen, idx) => {
+        const q = gen(rng);
+        return {
+          index: idx,
+          uid: `${courseId}_${topicId}_S${setNum}_Q${idx + 1}`,
+          tag: q.tag,
+          statement: q.statement,
+          answer: q.answer,
+          explanation: q.explanation
+        };
+      });
+    }
+
+    // =========================================================================
+    // 5. KATEX RENDERING HELPER
+    // =========================================================================
+    function renderMath(el) {
+      if (!el) return;
+      if (typeof renderMathInElement === 'function') {
+        try {
+          renderMathInElement(el, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false }
+            ],
+            throwOnError: false
+          });
+        } catch (e) {}
+      } else {
+        setTimeout(() => renderMath(el), 150);
+      }
+    }
+
+    // =========================================================================
+    // 6. UI RENDERING
+    // =========================================================================
+    function renderAll() {
+      renderCourseTabs();
+      renderTopicPills();
+      renderSetHeader();
+      renderSetProgressGrid();
+      renderQuizList();
+      renderProgressBar();
+      renderWrongBadge();
+    }
+
+    function renderCourseTabs() {
+      document.querySelectorAll('.course-tab').forEach(btn => {
+        const active = btn.dataset.course === state.courseId;
+        btn.className = `course-tab flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition ${
+          active
+            ? 'bg-indigo-600 text-white shadow-sm'
+            : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+        }`;
+      });
+    }
+
+    function renderTopicPills() {
+      const container = document.getElementById('topicPills');
+      const topics = COURSES[state.courseId].topics;
+      container.innerHTML = topics.map(t => {
+        const active = t.id === state.topicId;
+        return `
+          <button data-topic="${t.id}" class="topic-pill whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition ${
+            active
+              ? 'bg-indigo-50 text-indigo-700 border-indigo-300 font-semibold'
+              : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+          }">
+            ${t.shortName}
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.topic-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.topicId = btn.dataset.topic;
+          loadSet(1);
+        });
+      });
+    }
+
+    function renderSetHeader() {
+      const topic = COURSES[state.courseId].topics.find(t => t.id === state.topicId);
+      document.getElementById('currentLocationText').textContent =
+        `当前：${state.courseId} · ${topic.shortName} · 第 ${state.setNum} 套 / 共 20 套（本套 10 题）`;
+      document.getElementById('setNumberInput').value = state.setNum;
+      document.getElementById('prevSetBtn').disabled = state.setNum <= 1;
+      document.getElementById('nextSetBtn').disabled = state.setNum >= 20;
+    }
+
+    function renderSetProgressGrid() {
+      const grid = document.getElementById('setProgressGrid');
+      const toggleBtn = document.getElementById('toggleGridBtn');
+      grid.classList.toggle('hidden', !state.gridExpanded);
+      toggleBtn.textContent = state.gridExpanded ? '收起' : '展开';
+
+      let html = '';
+      for (let i = 1; i <= 20; i++) {
+        const key = `${state.courseId}_${state.topicId}_${i}`;
+        const rec = store.scores[key];
+        const isCurrent = i === state.setNum;
+        let cls = 'bg-slate-50 text-slate-700 border-slate-200 hover:border-indigo-300';
+        if (rec) {
+          cls = rec.correct >= 8
+            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            : 'bg-amber-50 text-amber-700 border-amber-200';
+        }
+        if (isCurrent) {
+          cls = 'bg-indigo-600 text-white border-indigo-600 shadow-sm font-bold';
+        }
+        html += `
+          <button data-set="${i}" class="set-grid-btn py-1.5 px-1 rounded-lg border text-center transition text-xs flex flex-col items-center justify-center ${cls}">
+            <span>第${i}套</span>
+            ${rec ? `<span class="text-[10px] opacity-85">${rec.correct}/10</span>` : `<span class="text-[10px] opacity-40">-</span>`}
+          </button>
+        `;
+      }
+      grid.innerHTML = html;
+
+      grid.querySelectorAll('.set-grid-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          loadSet(parseInt(btn.dataset.set, 10));
+        });
+      });
+    }
+
+    function renderQuizList() {
+      const container = document.getElementById('quizContainer');
+      const visibleQuestions = state.onlyWrong
+        ? state.questions.filter(q => state.userAnswers[q.index] !== undefined && state.userAnswers[q.index] !== q.answer)
+        : state.questions;
+
+      if (state.onlyWrong && visibleQuestions.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">
+            本套目前没有错题！点击上方“只看本套错题”可恢复显示全部 10 题。
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = visibleQuestions.map(q => {
+        const userAns = state.userAnswers[q.index];
+        const answered = userAns !== undefined;
+        const isCorrect = answered && userAns === q.answer;
+
+        let cardBorder = 'border-slate-200';
+        if (answered) {
+          cardBorder = isCorrect ? 'border-emerald-300' : 'border-rose-300';
+        }
+
+        const trueBtnCls = !answered
+          ? 'bg-white border-slate-300 text-slate-800 hover:border-indigo-500 hover:bg-indigo-50/50'
+          : (q.answer === true
+              ? 'bg-emerald-600 border-emerald-600 text-white'
+              : (userAns === true ? 'bg-rose-600 border-rose-600 text-white' : 'bg-slate-50 border-slate-200 text-slate-400'));
+
+        const falseBtnCls = !answered
+          ? 'bg-white border-slate-300 text-slate-800 hover:border-indigo-500 hover:bg-indigo-50/50'
+          : (q.answer === false
+              ? 'bg-emerald-600 border-emerald-600 text-white'
+              : (userAns === false ? 'bg-rose-600 border-rose-600 text-white' : 'bg-slate-50 border-slate-200 text-slate-400'));
+
+        return `
+          <article class="bg-white rounded-2xl border ${cardBorder} shadow-xs p-4 sm:p-5 transition">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-bold">Q${q.index + 1}</span>
+                <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-xs font-medium">${q.tag}</span>
+              </div>
+              ${answered ? (
+                isCorrect
+                  ? '<span class="text-xs font-bold text-emerald-600">✓ 答对了</span>'
+                  : `<span class="text-xs font-bold text-rose-600">✕ 答错了（正解：${q.answer ? 'True' : 'False'}）</span>`
+              ) : ''}
+            </div>
+
+            <div class="text-sm sm:text-base text-slate-900 leading-relaxed font-medium mb-4">
+              ${q.statement}
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <button
+                data-qidx="${q.index}"
+                data-val="true"
+                ${answered ? 'disabled' : ''}
+                class="ans-btn py-2.5 px-4 rounded-xl border font-semibold text-sm transition ${trueBtnCls} ${answered ? 'cursor-default' : 'cursor-pointer active:scale-[0.99]'}"
+              >
+                True (正确)
+              </button>
+              <button
+                data-qidx="${q.index}"
+                data-val="false"
+                ${answered ? 'disabled' : ''}
+                class="ans-btn py-2.5 px-4 rounded-xl border font-semibold text-sm transition ${falseBtnCls} ${answered ? 'cursor-default' : 'cursor-pointer active:scale-[0.99]'}"
+              >
+                False (错误)
+              </button>
+            </div>
+
+            ${answered ? `
+              <div class="mt-4 p-3.5 rounded-xl text-xs sm:text-sm leading-relaxed ${isCorrect ? 'bg-emerald-50/80 border border-emerald-200 text-emerald-950' : 'bg-rose-50/80 border border-rose-200 text-rose-950'}">
+                <span class="font-bold mr-1">一句话拆坑：</span>${q.explanation}
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.ans-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.dataset.qidx, 10);
+          const val = btn.dataset.val === 'true';
+          handleAnswer(idx, val);
+        });
+      });
+
+      renderMath(container);
+    }
+
+    function renderProgressBar() {
+      const answeredKeys = Object.keys(state.userAnswers);
+      const answered = answeredKeys.length;
+      let correct = 0;
+      answeredKeys.forEach(k => {
+        const idx = parseInt(k, 10);
+        if (state.userAnswers[idx] === state.questions[idx].answer) correct++;
+      });
+
+      document.getElementById('answeredCount').textContent = answered;
+      document.getElementById('correctCount').textContent = correct;
+
+      const filterBtn = document.getElementById('filterWrongBtn');
+      filterBtn.textContent = state.onlyWrong ? '显示全部 10 题' : '只看本套错题';
+      filterBtn.className = state.onlyWrong
+        ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-500 text-white transition'
+        : 'px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-700 hover:bg-slate-600 text-slate-100 transition';
+
+      const summaryCard = document.getElementById('summaryCard');
+      if (answered === 10) {
+        summaryCard.classList.remove('hidden');
+        document.getElementById('summaryScoreBadge').textContent = `${correct}/10`;
+        document.getElementById('summaryTitle').textContent =
+          correct === 10 ? '满分通关！这套坑全防住了' :
+          correct >= 8 ? `干得漂亮，拿下 ${correct}/10！` :
+          `本套得分 ${correct}/10，把错题拆坑再看一遍！`;
+        const nextBtn = document.getElementById('summaryNextSetBtn');
+        if (state.setNum < 20) {
+          nextBtn.classList.remove('hidden');
+          nextBtn.textContent = `直接做第 ${state.setNum + 1} 套 →`;
+        } else {
+          nextBtn.classList.add('hidden');
+        }
+      } else {
+        summaryCard.classList.add('hidden');
+      }
+    }
+
+    function renderWrongBadge() {
+      const bankKey = `${state.courseId}_${state.topicId}`;
+      const list = store.wrongBank[bankKey] || [];
+      document.getElementById('wrongCountBadge').textContent = list.length;
+    }
+
+    // =========================================================================
+    // 7. INTERACTION HANDLERS
+    // =========================================================================
+    function loadSet(setNum) {
+      state.setNum = Math.max(1, Math.min(20, setNum));
+      state.questions = generateSet(state.courseId, state.topicId, state.setNum);
+      state.userAnswers = {};
+      state.onlyWrong = false;
+      document.getElementById('inputErrorMsg').classList.add('hidden');
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function handleAnswer(qIdx, val) {
+      if (state.userAnswers[qIdx] !== undefined) return;
+      state.userAnswers[qIdx] = val;
+      const q = state.questions[qIdx];
+
+      // Record wrong question in topic notebook
+      if (val !== q.answer) {
+        const bankKey = `${state.courseId}_${state.topicId}`;
+        if (!store.wrongBank[bankKey]) store.wrongBank[bankKey] = [];
+        const exists = store.wrongBank[bankKey].some(item => item.uid === q.uid);
+        if (!exists) {
+          store.wrongBank[bankKey].unshift({
+            uid: q.uid,
+            setNum: state.setNum,
+            tag: q.tag,
+            statement: q.statement,
+            answer: q.answer,
+            explanation: q.explanation
+          });
+        }
+      }
+
+      // If all 10 answered, save score
+      const answeredCount = Object.keys(state.userAnswers).length;
+      if (answeredCount === 10) {
+        let correct = 0;
+        state.questions.forEach(item => {
+          if (state.userAnswers[item.index] === item.answer) correct++;
+        });
+        const scoreKey = `${state.courseId}_${state.topicId}_${state.setNum}`;
+        store.scores[scoreKey] = { correct, total: 10 };
+      }
+
+      saveStore();
+      renderQuizList();
+      renderProgressBar();
+      renderSetProgressGrid();
+      renderWrongBadge();
+    }
+
+    function openWrongModal() {
+      const bankKey = `${state.courseId}_${state.topicId}`;
+      const topic = COURSES[state.courseId].topics.find(t => t.id === state.topicId);
+      const list = store.wrongBank[bankKey] || [];
+      document.getElementById('wrongModalTitle').textContent = `${state.courseId} · ${topic.shortName} · 错题本 (${list.length})`;
+      const body = document.getElementById('wrongModalBody');
+
+      if (list.length === 0) {
+        body.innerHTML = `<div class="text-center py-10 text-sm text-slate-400">本专题目前没有错题记录，继续保持！</div>`;
+      } else {
+        body.innerHTML = list.map(item => `
+          <div class="p-4 rounded-xl border border-rose-200 bg-rose-50/40 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-indigo-700">第 ${item.setNum} 套 · ${item.tag}</span>
+              <span class="font-bold text-emerald-700">正解：${item.answer ? 'True (正确)' : 'False (错误)'}</span>
+            </div>
+            <div class="text-sm text-slate-900 font-medium">${item.statement}</div>
+            <div class="text-xs text-rose-900 bg-white/80 p-2.5 rounded-lg border border-rose-100">
+              <span class="font-bold">一句话拆坑：</span>${item.explanation}
+            </div>
+          </div>
+        `).join('');
+        renderMath(body);
+      }
+      document.getElementById('wrongModal').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 8. EVENT LISTENERS & INIT
+    // =========================================================================
+    document.querySelectorAll('.course-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cid = btn.dataset.course;
+        if (cid === state.courseId) return;
+        state.courseId = cid;
+        state.topicId = COURSES[cid].topics[0].id;
+        loadSet(1);
+      });
+    });
+
+    function jumpToInputSet() {
+      const input = document.getElementById('setNumberInput');
+      const val = parseInt(input.value, 10);
+      const err = document.getElementById('inputErrorMsg');
+      if (isNaN(val) || val < 1 || val > 20) {
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+      loadSet(val);
+    }
+
+    document.getElementById('goToSetBtn').addEventListener('click', jumpToInputSet);
+    document.getElementById('setNumberInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') jumpToInputSet();
+    });
+
+    document.getElementById('prevSetBtn').addEventListener('click', () => {
+      if (state.setNum > 1) loadSet(state.setNum - 1);
+    });
+    document.getElementById('nextSetBtn').addEventListener('click', () => {
+      if (state.setNum < 20) loadSet(state.setNum + 1);
+    });
+
+    document.getElementById('toggleGridBtn').addEventListener('click', () => {
+      state.gridExpanded = !state.gridExpanded;
+      renderSetProgressGrid();
+    });
+
+    function toggleOnlyWrong() {
+      state.onlyWrong = !state.onlyWrong;
+      renderQuizList();
+      renderProgressBar();
+    }
+    document.getElementById('filterWrongBtn').addEventListener('click', toggleOnlyWrong);
+    document.getElementById('summaryFilterWrongBtn').addEventListener('click', () => {
+      state.onlyWrong = true;
+      renderQuizList();
+      renderProgressBar();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    function resetCurrentSet() {
+      state.userAnswers = {};
+      state.onlyWrong = false;
+      renderQuizList();
+      renderProgressBar();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    document.getElementById('resetSetBtn').addEventListener('click', resetCurrentSet);
+    document.getElementById('summaryResetBtn').addEventListener('click', resetCurrentSet);
+    document.getElementById('summaryNextSetBtn').addEventListener('click', () => {
+      if (state.setNum < 20) loadSet(state.setNum + 1);
+    });
+
+    document.getElementById('openWrongModalBtn').addEventListener('click', openWrongModal);
+    document.getElementById('closeWrongModalBtn').addEventListener('click', () => {
+      document.getElementById('wrongModal').classList.add('hidden');
+    });
+    document.getElementById('wrongModal').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) e.currentTarget.classList.add('hidden');
+    });
+    document.getElementById('clearWrongBtn').addEventListener('click', () => {
+      const bankKey = `${state.courseId}_${state.topicId}`;
+      store.wrongBank[bankKey] = [];
+      saveStore();
+      renderWrongBadge();
+      openWrongModal();
+    });
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSet(1);
+    });
+  </script>
+</body>
+</html>
